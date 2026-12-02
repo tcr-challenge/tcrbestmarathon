@@ -248,21 +248,44 @@ const GS_ID='1YNdX9OvexhPvBX41THCOlyXBFFBs18O8',GS_TABS=['2026','2027'];
 async function gsFetch(id,tab){
   const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
   const t=await r.text();if(!r.ok||/^\s*</.test(t))throw new Error('gs');return t}
-/* Ảnh: ghi tên file ở cột 'Ảnh đại diện' -> lấy trong thư mục anh/ cùng chỗ với trang; ghi link https://... -> dùng link đó */
+/* Ảnh & logo: để CÙNG thư mục với index.html (hoặc thư mục con anh/). Cột 'Ảnh đại diện' ghi tên file hoặc link https://...
+   Nếu tên lệch hoa/thường, dấu, đuôi file -> trên GitHub Pages tự dò danh sách file qua GitHub API để ghép đúng. */
+const IMG_DIR='anh-thanh-vien'; /* tên thư mục chứa ảnh thành viên (cùng chỗ với index.html) */
+const IMG_EXT=['jpg','jpeg','png','webp'],encP=p=>p.split('/').map(encodeURIComponent).join('/');
+let ghMap=null;
+async function ghList(){
+  if(ghMap)return ghMap;ghMap={};
+  try{
+    const h=location.hostname;if(!/\.github\.io$/.test(h))return ghMap;
+    const seg=location.pathname.split('/')[1]||'',owner=h.split('.')[0],repo=(seg&&!/\./.test(seg))?seg:h;
+    for(const dir of ['',IMG_DIR]){
+      const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${dir}`);if(!r.ok)continue;
+      for(const f of await r.json())if(f.type==='file'&&/\.(jpe?g|png|webp|svg|gif)$/i.test(f.name))ghMap[nk(f.name)]=ghMap[nk(f.name)]||f.path}
+  }catch(e){}
+  return ghMap}
+async function getImg(u){try{const r=await fetch(u);if(!r.ok)return null;const b=await r.blob();return b.type.startsWith('image/')?b:null}catch(e){return null}}
 async function fetchFolderPhotos(){
-  let got=0;const uniq=new Map();
+  let got=0;const uniq=new Map(),lost=[];
   S.members.forEach(m=>{const k=nk(m.photo)||nk(m.name);if(!S.photos[k])uniq.set(k,m)});
-  const jobs=[...uniq.entries()],ext=['jpg','jpeg','png','webp'];
+  const jobs=[...uniq.entries()];
   for(let i=0;i<jobs.length;i+=6){
     await Promise.all(jobs.slice(i,i+6).map(async([k,m])=>{
-      const b=(m.photo||'').trim();let c;
+      const b=(m.photo||'').trim();let c=[];
       if(/^https?:\/\//i.test(b))c=[b];
-      else if(b)c=/\.\w{3,4}$/.test(b)?['anh/'+b]:ext.map(x=>`anh/${b}.${x}`);
-      else c=ext.map(x=>`anh/${nk(m.name)}.${x}`);
-      for(const u of c){try{const r=await fetch(u);if(!r.ok)continue;const bl=await r.blob();if(!bl.type.startsWith('image/'))continue;
-        const d=await cropSquare(bl,360);if(d){S.photos[k]=d;got++;break}}catch(e){}}
-    }))}
+      else{const base=b||nk(m.name),names=/\.\w{3,4}$/.test(base)?[base]:IMG_EXT.map(x=>`${base}.${x}`);
+        names.forEach(n=>{c.push(encP(n),IMG_DIR+'/'+encP(n))})}
+      let bl=null;for(const u of c){bl=await getImg(u);if(bl)break}
+      if(!bl){const p=(await ghList())[k];if(p)bl=await getImg(encP(p))}
+      if(bl){const d=await cropSquare(bl,360);if(d){S.photos[k]=d;got++;return}}
+      lost.push(b||m.name)}))}
+  if(lost.length)console.warn('Chưa tìm thấy ảnh:',lost);
   return got}
+async function loadLogo(){
+  let bl=null;
+  for(const n of ['logo.png','logo.jpg','logo.jpeg','logo.webp','logo.svg']){for(const p of [n,IMG_DIR+'/'+n]){bl=await getImg(p);if(bl)break}if(bl)break}
+  if(!bl){const p=(await ghList())['logo'];if(p)bl=await getImg(encP(p))}
+  if(!bl)return false;
+  const d=await fitLogo(bl);if(d&&d.length>200){S.logo=d;return true}return false}
 async function loadSheets(silent){
   const id=S.gsId||GS_ID,tabs=(S.gsTabs&&S.gsTabs.length)?S.gsTabs:GS_TABS;
   if(!id)return false;
@@ -292,7 +315,7 @@ $('#fx').onchange=async e=>{
   try{
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
     const skipped=ingest(wb.SheetNames.map(sn=>({name:sn,rows:XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''})})));S.year='';
-    await matchPool();render();persist();
+    await matchPool();render();persist();await fetchFolderPhotos();render();persist();
     const miss=S.members.filter(m=>!S.photos[nk(m.photo)||nk(m.name)]).length;
     toast(`Đã nạp & sắp xếp ${S.members.length} thành viên`+(skipped?` · bỏ qua ${skipped} dòng thiếu cự ly`:'')+(miss?` · ${miss} người chưa có ảnh — hãy chọn thư mục ảnh`:' · đủ ảnh ✔'));
   }catch(err){toast('Không đọc được file Excel')}
@@ -664,7 +687,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('#tsPanel').classList.remov
 /* ---------- Scale + init ---------- */
 function fit(){poster.style.zoom=Math.min(1,(innerWidth-32)/1200)}
 addEventListener('resize',fit);fit();
-(async()=>{const d=await dbGet();if(d)S=Object.assign(S,d);S.members=sortMembers(S.members||[]);render();loadSheets(true)})();
+(async()=>{const d=await dbGet();if(d)S=Object.assign(S,d);S.members=sortMembers(S.members||[]);render();
+  loadLogo().then(ok=>{if(ok){render();persist()}});
+  const ok=await loadSheets(true);
+  if(!ok){await fetchFolderPhotos();render();persist()}})();
 </script>
 </body>
 </html>
