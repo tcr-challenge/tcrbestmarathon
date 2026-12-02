@@ -67,12 +67,15 @@ header>*:not(svg){position:relative;z-index:1}
 .card{flex:0 0 calc((100% - 88px)/5);max-width:calc((100% - 88px)/5);text-align:center;position:relative}
 .pw{position:relative}
 .ph{width:100%;aspect-ratio:1;border-radius:18px;border:3px solid #D9B25F;overflow:hidden;background:#FFF3D0;box-shadow:0 0 5px rgba(255,214,120,.85),0 0 14px rgba(236,185,70,.55),0 6px 14px rgba(110,60,0,.3)}
-.ph.star{border-color:#FFD870;box-shadow:0 0 4px #fff6cf,0 0 10px #FFE08A,0 0 22px #FFC531,0 0 40px rgba(255,184,28,.85),0 0 64px rgba(255,160,0,.55),0 6px 14px rgba(110,60,0,.3)}
+.ph.star{border-color:#FFE08A;box-shadow:0 0 0 2px rgba(255,241,184,0.228),0 0 0 3.5px rgba(255,238,177,0.212),0 0 0 5px rgba(255,236,169,0.197),0 0 0 6.5px rgba(255,233,162,0.182),0 0 0 8px rgba(255,230,154,0.168),0 0 0 9.5px rgba(255,227,147,0.154),0 0 0 11px rgba(255,225,139,0.14),0 0 0 12.5px rgba(255,222,132,0.127),0 0 0 14px rgba(255,219,125,0.115),0 0 0 15.5px rgba(255,217,117,0.103),0 0 0 17px rgba(255,214,110,0.091),0 0 0 18.5px rgba(255,211,102,0.081),0 0 0 20px rgba(255,208,95,0.07),0 0 0 21.5px rgba(255,206,87,0.061),0 0 0 23px rgba(255,203,80,0.052),0 0 0 24.5px rgba(255,200,73,0.043),0 0 0 26px rgba(255,198,65,0.036),0 0 0 27.5px rgba(255,195,58,0.029),0 0 0 29px rgba(255,192,50,0.022),0 0 0 30.5px rgba(255,189,43,0.017),0 0 0 32px rgba(255,187,35,0.013),0 0 0 33.5px rgba(255,184,28,0.01)}
 .rice{position:absolute;bottom:-12px;width:34px;height:62px;pointer-events:none;opacity:.92;filter:drop-shadow(0 1px 1px rgba(110,70,0,.35))}
 .rice.l{left:-10px;transform:rotate(-14deg)}
 .rice.r{right:-10px;transform:scaleX(-1) rotate(-14deg)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph.no{display:flex;align-items:center;justify-content:center;font:900 48px 'Playfair Display',serif;color:#B57A08}
+.stars{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:1px;z-index:2}
+.stars svg{width:27px;height:28px;display:block;overflow:visible}
+.card.g1 .nm{margin-top:16px}
 .nm{margin-top:12px;font:800 17px/1.25 'Be Vietnam Pro',sans-serif;color:#1c1c32;text-transform:uppercase;letter-spacing:.3px}
 .ds{margin-top:4px;font:800 16px 'Be Vietnam Pro',sans-serif;color:#C8161D}
 .ds.n2{margin-top:9px}
@@ -111,6 +114,7 @@ footer::after{content:"";position:absolute;left:0;right:0;top:-1px;height:78%;z-
   <label class="btn">🖼️ Chọn ảnh thành viên<input type="file" id="fp" accept="image/*" multiple></label>
   <label class="btn">🏞️ Ảnh nền footer<input type="file" id="ffb" accept="image/*"></label>
   <label class="btn">📁 Chọn thư mục ảnh<input type="file" id="fd" webkitdirectory multiple></label>
+  <label class="btn" title="Tự nhận diện mặt và căn ảnh vừa khung"><input type="checkbox" id="ac" style="display:inline;vertical-align:middle"> Tự căn mặt</label><button id="reac" title="Căn lại toàn bộ ảnh từ thư mục GitHub">🎯 Căn lại ảnh</button>
   <button id="tpl">Tải file Excel mẫu</button>
   <button id="gs" title="Tải lại dữ liệu từ Google Sheets">☁️ Tải Google Sheets</button><button id="gsCfg" title="Đổi liên kết Google Sheets / tên tab năm">⚙️</button>
   <span class="sep"></span>
@@ -193,9 +197,36 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 /* ---------- Helpers ---------- */
 const nk=s=>String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\.(jpe?g|png|webp|gif|bmp|heic)$/,'').replace(/[^a-z0-9]/g,'');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- Tự căn ảnh đại diện: nhận diện khuôn mặt -> cắt vuông, mặt ở ~1/3 trên, thấy đầu + vai + thân trên ---------- */
+let FD=null,FDtried=false;
+async function getDetector(){
+  if(FD||FDtried)return FD;FDtried=true;
+  try{
+    const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const m=await import(V+'/vision_bundle.mjs');
+    const fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+    FD=await m.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.5});
+  }catch(e){console.warn('Không tải được bộ nhận diện khuôn mặt — dùng cắt giữa/lệch lên trên',e)}
+  return FD}
+async function faceBox(im){
+  const d=await getDetector();if(!d)return null;
+  const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  try{const r=d.detect(c),bs=(r.detections||[]).map(x=>x.boundingBox).filter(Boolean);if(!bs.length)return null;
+    const b=bs.sort((a,b)=>b.width*b.height-a.width*a.height)[0];
+    return{x:b.originX/k,y:b.originY/k,w:b.width/k,h:b.height/k}}catch(e){return null}}
+const FACE_K=3.1,FACE_Y=.36; /* khung = 3.1 × cao mặt · tâm mặt cách mép trên 36% khung (đổi 2 số này để lấy cận/xa hơn) */
+function frameCrop(W,H,f){
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(f){const side=Math.min(Math.max(f.w,f.h)*FACE_K,W,H);
+    return{x:clamp(f.x+f.w/2-side/2,0,W-side),y:clamp(f.y+f.h/2-side*FACE_Y,0,H-side),s:side}}
+  const s=Math.min(W,H);return{x:(W-s)/2,y:H>W?(H-s)*.15:(H-s)/2,s}}
 function cropSquare(file,size){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;
-   c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88))};
+  im.onload=async()=>{try{
+    const f=S.ac===false?null:await faceBox(im),{x,y,s}=frameCrop(im.width,im.height,f),c=document.createElement('canvas');
+    c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,x,y,s,s,0,0,size,size);
+    URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9))}catch(e){res(null)}};
   im.onerror=()=>res(null);im.src=u})}
 function fitLogo(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
@@ -205,7 +236,7 @@ function fitLogo(file){return new Promise(res=>{const u=URL.createObjectURL(file
 function render(){
   $('#club').textContent=S.club||'THƯỢNG CÁT RUNNERS - TCR';
   $('#title').textContent=S.title||'VINH DANH BẢNG VÀNG';
-  $('#group').textContent=S.group||'';syncGroup();$('#congrat').textContent=S.cong===undefined?'CONGRATULATIONS':S.cong;$('#grp').value=S.view||'';
+  $('#group').textContent=S.group||'';syncGroup();$('#congrat').textContent=S.cong===undefined?'CONGRATULATIONS':S.cong;$('#grp').value=S.view||'';$('#ac').checked=S.ac!==false;
   $('#f1').textContent=S.f1||'THƯỢNG CÁT RUNNERS - TCR';
   $('#f2').textContent=S.f2||'Địa chỉ: TDP Thượng Cát, phường Thượng Cát, Hà Nội';
   $('#f3').textContent=S.f3||'Group: www.facebook.com/group/thuongcatrunners';
@@ -220,14 +251,14 @@ function render(){
      .map((x,k)=>({...x,k,d:parseDist(x.rs[0].dist)}))
      .sort((a,b)=>a.d.rank-b.d.rank||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.k-b.k);
    if(!vis.length){g.innerHTML='<div class="empty">Chưa có thành viên cho lựa chọn năm / nhóm này</div>';return}
-   const cnt={};vis.forEach(x=>new Set(x.rs.map(r=>nk(r.event)||'_none')).forEach(k=>{cnt[k]=(cnt[k]||0)+1}));
-   const mainK=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0],multi=Object.keys(cnt).length>1;
-   g.innerHTML=vis.map(({m,i,rs})=>{
-     const other=multi&&rs.some(r=>(nk(r.event)||'_none')!==mainK),star=isStar({results:rs});
+   /* Nhóm Ultra · Ironman · Triathlon · FM: có bông lúa 2 bên; số sao tính theo thành tích cao nhất của người đó (xem starsOf) */
+   vis.forEach(x=>{x.g1=x.d.rank<=4;x.stars=x.g1?starsOf(x.d):0});
+   g.innerHTML=vis.map(({m,i,rs,g1,stars})=>{
+     const star=isStar({results:rs}),other=g1,nstar=stars||0;
      const key=nk(m.photo)||nk(m.name),src=S.photos[key];
      const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
-     return `<div class="card"><button class="del" data-html2canvas-ignore data-i="${i}" title="Xoá">×</button>
-       <div class="pw">${src?`<div class="ph${star?' star':''}"><img src="${src}" alt=""></div>`:`<div class="ph no${star?' star':''}">${esc(ini)}</div>`}${other?RICE:''}</div>
+     return `<div class="card${g1?' g1':''}"><button class="del" data-html2canvas-ignore data-i="${i}" title="Xoá">×</button>
+       <div class="pw">${src?`<div class="ph${star?' star':''}"><img src="${src}" alt=""></div>`:`<div class="ph no${star?' star':''}">${esc(ini)}</div>`}${other?RICE:''}${nstar?`<div class="stars">${STAR.repeat(nstar)}</div>`:''}</div>
       <div class="nm">${esc(m.name)}</div>${rs.map((r,j)=>`<div class="ds${j?' n2':''}">${esc(r.dist)}</div><div class="ev">${esc(r.event)}</div>`).join('')}</div>`}).join('');
 }
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.del');if(b){S.members.splice(+b.dataset.i,1);render();persist()}});
@@ -276,7 +307,7 @@ async function fetchFolderPhotos(){
         names.forEach(n=>{c.push(encP(n),IMG_DIR+'/'+encP(n))})}
       let bl=null;for(const u of c){bl=await getImg(u);if(bl)break}
       if(!bl){const p=(await ghList())[k];if(p)bl=await getImg(encP(p))}
-      if(bl){const d=await cropSquare(bl,360);if(d){S.photos[k]=d;got++;return}}
+      if(bl){const d=await cropSquare(bl,480);if(d){S.photos[k]=d;got++;return}}
       lost.push(b||m.name)}))}
   if(lost.length)console.warn('Chưa tìm thấy ảnh:',lost);
   return got}
@@ -301,6 +332,12 @@ async function loadSheets(silent){
   const miss=S.members.filter(m=>!S.photos[nk(m.photo)||nk(m.name)]).length;
   toast(`Đã tải ${S.members.length} thành viên từ Google Sheets`+(sk?` · bỏ qua ${sk} dòng thiếu cự ly`:'')+(bad.length?` · tab lỗi/không có: ${bad.join(', ')}`:'')+(miss?` · ${miss} người chưa có ảnh`:' · đủ ảnh ✔'));
   return true}
+$('#ac').onchange=e=>{S.ac=e.target.checked;persist();toast(S.ac?'Bật tự căn mặt — bấm “Căn lại ảnh” để áp dụng cho ảnh đã có':'Tắt tự căn — cắt vuông ở giữa')};
+$('#reac').onclick=async()=>{
+  if(!S.members.length){toast('Chưa có thành viên');return}
+  toast('Đang căn lại ảnh… (lần đầu cần tải bộ nhận diện khuôn mặt)');
+  S.photos={};await matchPool();const n=await fetchFolderPhotos();render();persist();
+  toast(`Đã căn lại ${Object.keys(S.photos).length} ảnh`+(FD?'':' · không tải được bộ nhận diện mặt, đang dùng cắt giữa'))};
 $('#gs').onclick=()=>loadSheets(false);
 $('#gsCfg').onclick=()=>{
   const v=prompt('Dán liên kết hoặc mã Google Sheets:',S.gsId||GS_ID);if(v===null)return;
@@ -323,7 +360,7 @@ $('#fx').onchange=async e=>{
 };
 async function matchPool(){
   const need=new Set(S.members.map(m=>nk(m.photo)||nk(m.name)));
-  for(const k of need){if(!S.photos[k]&&pool[k]){const d=await cropSquare(pool[k],360);if(d)S.photos[k]=d}}
+  for(const k of need){if(!S.photos[k]&&pool[k]){const d=await cropSquare(pool[k],480);if(d)S.photos[k]=d}}
 }
 async function takePhotos(files){
   files=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp)$/i.test(f.name));
@@ -503,11 +540,19 @@ function sortMembers(list){
   return items.sort((a,b)=>a.d.rank-b.d.rank||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.i-b.i).map(x=>x.m)
 }
 
+/* Neon khung ảnh dùng nhiều lớp viền mờ dần (spread, KHÔNG blur) để xuất PNG/PDF không bị vệt trên mọi trình duyệt */
 /* Thành tích nổi bật: Half Marathon dưới 1:59:00 -> neon mạnh (đổi ngưỡng ở STAR_SEC) */
 const STAR_SEC=1*3600+59*60;
 function isStar(m){return resOf(m).some(r=>{const d=parseDist(r.dist);return d.rank===5&&d.sec<STAR_SEC})}
 /* Bông lúa nhẹ cho thành viên chạy giải khác */
 const ear=(y,r,s)=>`<g transform="translate(17 ${y}) rotate(${r}) scale(${s})"><ellipse cx="0" cy="0" rx="3.4" ry="7" fill="#E6BF5E" stroke="#B8872A" stroke-width=".6"/></g>`;
+/* Số sao: Ultra / Ironman = 5★. FM theo thời gian (phút tròn): ≤3:00=5★ · 3:01-3:30=4★ · 3:31-4:00=3★ · 4:01-4:30=2★ · 4:31-5:00=1★ · >5:00=0★. Triathlon & cự ly khác = 0★ */
+const FM_STARS=[[180,5],[210,4],[240,3],[270,2],[300,1]];
+function starsOf(d){
+  if(d.rank===1||d.rank===2)return 5;
+  if(d.rank===4&&isFinite(d.sec)){const mn=Math.floor(d.sec/60);for(const [lim,n] of FM_STARS)if(mn<=lim)return n}
+  return 0}
+const STAR='<svg viewBox="0 0 26 27"><polygon points="13.90,4.40 16.55,11.36 23.98,11.72 18.18,16.39 20.13,23.58 13.90,19.50 7.67,23.58 9.62,16.39 3.82,11.72 11.25,11.36" fill="rgba(60,30,0,0.16)"/><polygon points="13.40,3.90 16.05,10.86 23.48,11.22 17.68,15.89 19.63,23.08 13.40,19.00 7.17,23.08 9.12,15.89 3.32,11.22 10.75,10.86" fill="rgba(60,30,0,0.22)"/><polygon points="12.90,3.40 15.55,10.36 22.98,10.72 17.18,15.39 19.13,22.58 12.90,18.50 6.67,22.58 8.62,15.39 2.82,10.72 10.25,10.36" fill="rgba(60,30,0,0.3)"/><polygon points="12.00,2.20 14.65,9.16 22.08,9.52 16.28,14.19 18.23,21.38 12.00,17.30 5.77,21.38 7.72,14.19 1.92,9.52 9.35,9.16" fill="#E9A912" stroke="#A86F05" stroke-width="1" stroke-linejoin="round"/><polygon points="12.00,12.80 12.00,2.20 9.35,9.16" fill="#FFF3A6"/><polygon points="12.00,12.80 12.00,2.20 14.65,9.16" fill="#E9A912"/><polygon points="12.00,12.80 22.08,9.52 14.65,9.16" fill="#FFE57A"/><polygon points="12.00,12.80 22.08,9.52 16.28,14.19" fill="#D99708"/><polygon points="12.00,12.80 18.23,21.38 16.28,14.19" fill="#FFD84A"/><polygon points="12.00,12.80 18.23,21.38 12.00,17.30" fill="#CF8C06"/><polygon points="12.00,12.80 5.77,21.38 12.00,17.30" fill="#F9C524"/><polygon points="12.00,12.80 5.77,21.38 7.72,14.19" fill="#DDA00C"/><polygon points="12.00,12.80 1.92,9.52 7.72,14.19" fill="#FFE27A"/><polygon points="12.00,12.80 1.92,9.52 9.35,9.16" fill="#E8AA14"/><polygon points="12.00,2.20 14.65,9.16 22.08,9.52 16.28,14.19 18.23,21.38 12.00,17.30 5.77,21.38 7.72,14.19 1.92,9.52 9.35,9.16" fill="none" stroke="#FFF6C2" stroke-width=".35" stroke-linejoin="round" opacity=".7" transform="translate(-.15 -.2)"/></svg>';
 const RICE=['l','r'].map(c=>`<svg class="rice ${c}" viewBox="0 0 34 62"><path d="M17 61 C15 44 17 24 24 3" fill="none" stroke="#B8872A" stroke-width="1.4" stroke-linecap="round"/>`+
  [[46,-38,.8],[46,38,.8],[36,-36,.85],[36,36,.85],[26,-32,.85],[26,32,.85],[16,-26,.75],[16,26,.75],[7,-14,.6]].map(([y,r,k])=>`<g transform="translate(${17+(r<0?-5:5)+(46-y)*.0} ${y}) rotate(${r}) scale(${k})"><ellipse rx="3" ry="6.4" fill="#E9C45F" stroke="#B8872A" stroke-width=".6"/></g>`).join('')+`</svg>`).join('');
 
