@@ -200,6 +200,8 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 
 /* ---------- Helpers ---------- */
 const nk=s=>String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\.(jpe?g|png|webp|gif|bmp|heic)$/,'').replace(/[^a-z0-9]/g,'');
+/* ô Excel có Alt+Enter (xuống dòng) -> hiện xuống dòng trên web */
+const escbr=s=>esc(String(s??'').replace(/\r\n?/g,'\n').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{2,}/g,'\n').trim()).replace(/\n/g,'<br>');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---------- Tự căn ảnh đại diện: nhận diện khuôn mặt -> cắt vuông, mặt ở ~1/3 trên, thấy đầu + vai + thân trên ---------- */
 let FD=null,FDtried=false;
@@ -266,7 +268,7 @@ function render(){
      const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
      return dv+`<div class="card${g1?' g1':''}${nstar?' st':''}"><button class="del" data-html2canvas-ignore data-i="${i}" title="Xoá">×</button>
        <div class="pw">${src?`<div class="ph${star?' star':''}"><img src="${src}" alt=""></div>`:`<div class="ph no${star?' star':''}">${esc(ini)}</div>`}${other?RICE:''}${nstar?`<div class="stars">${STAR.repeat(nstar)}</div>`:''}</div>
-      <div class="nm">${esc(m.name)}</div>${rs.map((r,j)=>`<div class="ds${j?' n2':''}">${esc(r.dist)}</div><div class="ev">${esc(r.event)}</div>`).join('')}</div>`}).join('');
+      <div class="nm">${escbr(m.name)}</div>${rs.map((r,j)=>`<div class="ds${j?' n2':''}">${escbr(r.dist)}</div><div class="ev">${escbr(r.event)}</div>`).join('')}</div>`}).join('');
 }
 /* sửa trực tiếp tiêu đề cự ly: lưu theo từng cự ly, nhớ lần sau */
 $('#grid').addEventListener('input',e=>{const b=e.target.closest('.rsep b');if(!b)return;S.rl=S.rl||{};const t=b.textContent.replace(/\s+/g,' ').trim();if(t)S.rl[b.dataset.r]=t;else delete S.rl[b.dataset.r];persist()});
