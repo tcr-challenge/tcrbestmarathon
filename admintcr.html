@@ -148,6 +148,91 @@ footer::after{content:"";position:absolute;left:0;right:0;top:-1px;height:78%;z-
 .lr .del{top:4px;right:4px}
 @media(max-width:900px){#tsGrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.bar{position:static}#tsGrid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Giao diện di động: chỉ bật khi màn hình ≤700px (class .mob do JS gắn); khi xuất ảnh/PDF tự tắt để ảnh vẫn đúng 1200px ===== */
+@media(max-width:900px){
+.stage{padding:0;display:block;overflow-x:hidden}
+.bar{position:static;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;gap:6px}
+.bar>*{flex:none;white-space:nowrap}
+.bar button,.bar label.btn,.bar select{padding:9px 12px}
+.vbar{flex-wrap:wrap!important;overflow:visible!important}
+.vbar .sep,.vbar .vt{display:none}.vbar .upd{flex:1 0 100%}.vbar .tick{flex:1;justify-content:center;padding:9px 8px}
+}
+#poster.mob{width:100%;max-width:100%;padding:18px 12px 0}
+#poster.mob header{flex-direction:column;gap:10px;padding:96px 4px 4px;margin-bottom:10px;text-align:center}
+#poster.mob #logoBox{width:120px;height:120px}
+#poster.mob #logoBox.has img{height:110px;max-width:220px}
+#poster.mob .htxt{align-items:center;gap:6px;width:100%}
+#poster.mob #club{font-size:clamp(23px,4.6vw,40px);letter-spacing:0;white-space:normal;text-align:center;width:auto;padding-right:0}
+#poster.mob #title{font-size:clamp(15px,2.8vw,24px);letter-spacing:2px;white-space:normal;text-align:center;width:auto;padding-right:0}
+#poster.mob #congrat{font-size:clamp(9px,1.6vw,13px);letter-spacing:4px;padding-right:0;padding-left:0;white-space:normal;text-align:center;width:auto}
+#poster.mob .grpbox{align-self:center;gap:8px;margin-top:2px;padding:5px 14px 5px 10px}
+#poster.mob .grpbox svg{width:16px;height:22px}
+#poster.mob #group{font-size:12px;letter-spacing:1px;white-space:normal;padding-right:0;text-align:center}
+#poster.mob .linew{margin:2px 0 16px}
+#poster.mob #panel{padding:20px 10px 18px;border-width:3px;border-radius:18px}
+#poster.mob #grid{gap:26px 12px}
+#poster.mob .card{flex:0 0 calc((100% - 12px)/2);max-width:calc((100% - 12px)/2)}
+#poster.mob .ph{border-radius:12px;border-width:2px}
+#poster.mob .rice{width:22px;height:40px;bottom:-8px}
+#poster.mob .rice.l{left:-8px}#poster.mob .rice.r{right:-8px}
+#poster.mob .stars{bottom:-8px}#poster.mob .stars svg{width:18px;height:19px}
+#poster.mob .card.g1 .nm,#poster.mob .card.st .nm{margin-top:12px}
+#poster.mob .nm{font-size:clamp(13px,2vw,16px);margin-top:9px}
+#poster.mob .ds{font-size:clamp(12.5px,1.9vw,15px)}
+#poster.mob .ev{font-size:clamp(11px,1.6vw,13px)}
+#poster.mob .tp{font-size:9px;margin-left:3px}
+#poster.mob .ph.no{font-size:34px}
+#poster.mob .rsep{margin:6px 0 0}
+#poster.mob .rsep b{font-size:clamp(16px,3vw,26px);letter-spacing:2px;white-space:normal;text-align:center;padding:0 .1em}
+#poster.mob .rsep::before{margin-right:8px}#poster.mob .rsep::after{margin-left:8px}
+#poster.mob #legend{margin-top:14px;padding-left:2px;gap:8px}
+#poster.mob #legend .lgi{width:24px;height:24px}
+#poster.mob #legend #lgt{font-size:11.5px}
+#poster.mob footer{margin:0 -12px;height:150px}
+#poster.mob .ft{padding:22px 16px 0}
+#poster.mob .ftbox{padding:10px 14px;gap:4px}
+#poster.mob .ft b{font-size:16px;letter-spacing:.5px}
+#poster.mob .ft span{font-size:11px;line-height:1.35}
+#poster.mob .gb{height:40px}
+/* ===== Danh sách trên điện thoại: mỗi người 1 thẻ dọc, mỗi thông tin có nhãn riêng, không bao giờ đè nhau ===== */
+#poster.mob #grid.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+#poster.mob #grid.list .rsep{grid-column:1/-1;margin:10px 0 0}
+#poster.mob .lh{display:none}
+#poster.mob .lr{display:flex;flex-direction:column;align-items:stretch;position:relative;padding:12px 10px 10px;margin:0;border:1px solid #e6d6a8;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(120,70,0,.12);min-width:0}
+#poster.mob .lr .no{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#F5C242,#D8920F);color:#3a0506;font:800 12px 'Be Vietnam Pro',sans-serif;display:flex;align-items:center;justify-content:center;z-index:2}
+#poster.mob .lr .who{flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:4px;padding-bottom:10px;border-bottom:1px solid #eadfc4}
+#poster.mob .lr .av{width:68px;height:68px;font-size:24px}
+#poster.mob .lr .nmx{width:100%}
+#poster.mob .lr .stars{justify-content:center}
+#poster.mob .lr .lnm{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+#poster.mob .lr .chips{justify-content:center}
+#poster.mob .lr .res{display:block;margin-top:2px}
+#poster.mob .lr .res .rg+.rg{margin-top:8px;padding-top:8px;border-top:2px solid #e3d3a8}
+#poster.mob .lr .rg{display:block}
+#poster.mob .lr .ds2,#poster.mob .lr .mk,#poster.mob .lr .pc,#poster.mob .lr .rc,#poster.mob .lr .ag{display:block;text-align:left;white-space:normal;padding:6px 0;border-bottom:1px dashed #eadfc4;overflow-wrap:anywhere}
+#poster.mob .lr .ag{border-bottom:0;padding-bottom:0}
+#poster.mob .lr .ds2::before,#poster.mob .lr .mk::before,#poster.mob .lr .pc::before,#poster.mob .lr .rc::before,#poster.mob .lr .ag::before{display:block;margin-bottom:1px;font:700 9px 'Be Vietnam Pro',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#9a7a3a}
+#poster.mob .lr .ds2::before{content:'Cự ly'}
+#poster.mob .lr .mk::before{content:'Thành tích'}
+#poster.mob .lr .pc::before{content:'Pace'}
+#poster.mob .lr .rc::before{content:'Giải chạy'}
+#poster.mob .lr .ag::before{content:'Độ tuổi'}
+#poster.mob .lr .ds2{font:800 13px/1.3 'Be Vietnam Pro',sans-serif;color:#C8161D}
+#poster.mob .lr .mk{font:800 14px/1.3 'Be Vietnam Pro',sans-serif;color:#1c1c32}
+#poster.mob .lr .mk .tp{margin-left:4px}
+#poster.mob .lr .pc{font:600 13px/1.3 'Be Vietnam Pro',sans-serif;color:#333}
+#poster.mob .lr .rc{font:500 12px/1.35 'Be Vietnam Pro',sans-serif;color:#4a4a55}
+#poster.mob .lr .ag{font:600 12.5px/1.3 'Be Vietnam Pro',sans-serif;color:#4a4a55;margin-top:2px;border-top:1px solid #eadfc4;padding-top:6px}
+#poster.mob .lr .del{top:6px;right:6px}
+@media(min-width:560px){
+#poster.mob .card{flex:0 0 calc((100% - 24px)/3);max-width:calc((100% - 24px)/3)}
+#poster.mob #grid.list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:760px){
+#poster.mob .card{flex:0 0 calc((100% - 36px)/4);max-width:calc((100% - 36px)/4)}
+#poster.mob #grid.list{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -591,7 +676,7 @@ const QR=()=>+($('#q').value)||3;
    Nếu lỗi mới dùng html2canvas làm phương án dự phòng. Trả về canvas có thuộc tính _r = độ nét. */
 async function snap(ratio){
   ratio=ratio||QR();
-  const z=poster.style.zoom;poster.style.zoom=1;
+  const z=poster.style.zoom,mb=poster.classList.contains('mob');poster.style.zoom=1;poster.classList.remove('mob');
   document.activeElement&&document.activeElement.blur();
   /* giới hạn kích thước canvas của trình duyệt: Chrome/Edge ~16384px mỗi cạnh, iPhone/iPad/Safari ~16,7 triệu điểm ảnh */
   {const W=poster.offsetWidth,H=poster.offsetHeight,ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||/^((?!chrome|android).)*safari/i.test(ua);
@@ -618,7 +703,7 @@ async function snap(ratio){
           im.style.cssText=`position:absolute;left:-${c.pad}px;top:-${c.pad}px;width:${c.w+c.pad*2}px;height:${c.h+c.pad*2}px;max-width:none`;
           el.appendChild(im)}}});
     c._r=Math.min(ratio,3);return c;
-  }finally{poster.style.zoom=z}
+  }finally{poster.style.zoom=z;if(mb)poster.classList.add('mob')}
 }
 const saveBlob=(blob,name)=>{const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 const FMT=()=>$('#fmt').value==='jpg'?'jpg':'png';
@@ -938,7 +1023,7 @@ $('#pub').onclick=async()=>{
   b.disabled=false};
 
 /* ---------- Scale + init ---------- */
-function fit(){poster.style.zoom=Math.min(1,(innerWidth-32)/1200)}
+function fit(){const m=innerWidth<=900;poster.classList.toggle('mob',m);poster.style.zoom=m?1:Math.min(1,(innerWidth-32)/1200)}
 addEventListener('resize',fit);fit();
 (async()=>{const d=await dbGet();if(d)S=Object.assign(S,d);S.members=sortMembers(S.members||[]);render();
   loadLogo().then(ok=>{if(ok){render();persist()}});
