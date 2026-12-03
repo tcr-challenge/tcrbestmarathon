@@ -3,12 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bảng vàng Thượng Cát Runners - TCR</title>
+<title>Bảng vàng Thượng Cát Runners - TCR (Xem)</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{color-scheme:dark;--gold:#FFD66B;--gold2:#E8A317;--red:#8E0F14;--red2:#5A0508;--cream:#FFF4D6}
 *{box-sizing:border-box}
@@ -115,63 +111,74 @@ footer::after{content:"";position:absolute;left:0;right:0;top:-1px;height:78%;z-
 .tile .a{display:inline-block;white-space:nowrap;font:900 19px/1.2 'Be Vietnam Pro',sans-serif;letter-spacing:1px}
 .tile .fxp{color:transparent;-webkit-background-clip:text;background-clip:text;padding:.3em .15em}
 .tile small{display:block;margin-top:4px;font:600 11px 'Be Vietnam Pro',sans-serif;color:#222;background:rgba(255,255,255,.8);border-radius:6px;padding:2px 4px}
+/* ----- Dạng danh sách ----- */
+#grid.list{display:block}
+#grid.nort .rsep{display:none}
+#grid.list{--rc:126px 118px 80px minmax(0,1fr)}
+.lh,.lr{display:grid;grid-template-columns:44px 270px minmax(0,1fr) 84px;align-items:center;column-gap:14px}
+.rg{display:grid;grid-template-columns:var(--rc);column-gap:10px;align-items:center}
+.lh{padding:11px 16px;border-radius:12px;background:linear-gradient(90deg,#FFCC00,#FFA500);font:800 12px 'Be Vietnam Pro',sans-serif;color:#3a2600;letter-spacing:.4px;text-transform:uppercase;box-shadow:0 3px 8px rgba(120,70,0,.25)}
+.lh .ctr,.lr .ctr{text-align:center}
+.lr{position:relative;padding:9px 16px;background:rgba(255,255,255,.88);border-bottom:1px solid #eadfc4}
+.lr:hover .del{display:block}
+.lr .no{text-align:center;font:700 18px 'Be Vietnam Pro',sans-serif;color:#B57A08}
+.lr .who{display:flex;align-items:center;gap:11px;min-width:0}
+.lr .av{width:60px;height:60px;border-radius:50%;flex:none;overflow:hidden;border:2px solid #D9B25F;background:#FFF3D0;display:flex;align-items:center;justify-content:center;font:900 22px 'Playfair Display',serif;color:#B57A08}
+.lr .av img{width:100%;height:100%;object-fit:cover;display:block}
+.lr .nmx{min-width:0}
+.lr .stars{position:static;transform:none;display:flex;gap:0;margin-bottom:1px}
+.lr .stars svg{width:13px;height:14px}
+.lr .lnm{font:600 15px/1.25 'Be Vietnam Pro',sans-serif;color:#1c1c32;text-transform:uppercase}
+.lr .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.lr .chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:6px;background:#B8F0FF;color:#0b4a5c;font:800 10.5px 'Be Vietnam Pro',sans-serif;box-shadow:0 1px 2px rgba(0,80,100,.25)}
+.lr .chip img{width:12px;height:12px;object-fit:contain}
+.lr .res{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lr .res .rg+.rg{padding-top:4px;border-top:1px dashed #e3d3a8}
+.lr .ds2{font:700 13px 'Be Vietnam Pro',sans-serif;color:#C8161D;text-align:center;white-space:nowrap}
+.lr .mk{font:800 14px 'Be Vietnam Pro',sans-serif;color:#1c1c32;text-align:left;display:flex;align-items:center;white-space:nowrap}
+.tp{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 6px 1px 4px;border-radius:999px;background:linear-gradient(135deg,#FFE27A,#E0A100);color:#5a3600;font:800 10px/1.5 'Be Vietnam Pro',sans-serif;letter-spacing:.3px;white-space:nowrap;box-shadow:0 1px 2px rgba(120,70,0,.35);vertical-align:middle}
+.tp svg{width:10px;height:10px;flex:none}
+.lr .pc{font:500 12.5px 'Be Vietnam Pro',sans-serif;color:#333;text-align:center}
+.lr .rc{font:400 12px/1.3 'Be Vietnam Pro',sans-serif;color:#4a4a55}
+.lr .ag{font:400 12px 'Be Vietnam Pro',sans-serif;color:#4a4a55;text-align:center}
+.lr .del{top:4px;right:4px}
 @media(max-width:900px){#tsGrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.bar{position:static}#tsGrid{grid-template-columns:repeat(2,1fr)}}
+
+#poster [contenteditable]{outline:none}
+#logoBox:not(.has){display:none}#logoBox{cursor:default}
+.vbar .vt{font:800 13px 'Be Vietnam Pro',sans-serif;color:var(--gold);margin-right:4px}
+.tick{display:inline-flex;align-items:center;gap:8px;font:600 13px 'Be Vietnam Pro',sans-serif;padding:8px 14px;border-radius:9px;border:1px solid #7a3a22;background:#4a0a0e;color:var(--cream);cursor:pointer;user-select:none}
+.tick:hover{background:#6a1218}
+.tick input{position:absolute;opacity:0;pointer-events:none}
+.tick .bx{width:18px;height:18px;border-radius:5px;border:2px solid #E9C46A;background:#2a0306;display:inline-block;position:relative;flex:none}
+.tick input:checked+.bx{background:linear-gradient(#F5C242,#D8920F)}
+.tick input:checked+.bx::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #3a0506;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.tick:has(input:checked){border-color:#F5C242;background:#6a1218}
+.tick input:focus-visible+.bx{outline:2px solid #fff;outline-offset:2px}
+.upd{font:400 12px 'Be Vietnam Pro',sans-serif;opacity:.7}
 </style>
 </head>
 <body>
-<div class="bar" data-html2canvas-ignore>
-  <label class="btn pri">📥 Nạp Excel<input type="file" id="fx" accept=".xlsx,.xls,.csv"></label>
-  <label class="btn">🖼️ Chọn ảnh thành viên<input type="file" id="fp" accept="image/*" multiple></label>
-  <label class="btn">🏞️ Ảnh nền footer<input type="file" id="ffb" accept="image/*"></label>
-  <label class="btn">📁 Chọn thư mục ảnh<input type="file" id="fd" webkitdirectory multiple></label>
-  <label class="btn" title="Tự nhận diện mặt và căn ảnh vừa khung"><input type="checkbox" id="ac" style="display:inline;vertical-align:middle"> Tự căn mặt</label><button id="reac" title="Căn lại toàn bộ ảnh từ thư mục GitHub">🎯 Căn lại ảnh</button>
-  <button id="tpl">Tải file Excel mẫu</button>
-  <button id="gs" title="Tải lại dữ liệu từ Google Sheets">☁️ Tải Google Sheets</button><button id="gsCfg" title="Đổi liên kết Google Sheets / tên tab năm">⚙️</button>
-  <span class="sep"></span>
-  <select id="preset" title="Chọn tiêu đề">
-    <option value="">Tiêu đề có sẵn…</option>
-    <option>VINH DANH BẢNG VÀNG</option>
-    <option>VINH DANH THÀNH TÍCH VƯỢT TRỘI</option>
-    <option>BẢNG VÀNG THƯỢNG CÁT RUNNERS - TCR</option>
-  </select>
-  <select id="yr" title="Xem theo năm (mỗi sheet Excel = 1 năm)"><option value="">Tất cả năm</option></select>
-  <select id="grp" title="Nhóm thành tích: lọc thành viên + hiện huy hiệu dưới tiêu đề">
-    <option value="">Tất cả thành viên</option>
-    <option value="g1">Nhóm Ultra · Ironman · FM</option>
-    <option value="g2">Nhóm HM · 10KM · 5KM · 1500m</option>
-    <option value="__custom">Tự nhập dòng huy hiệu…</option>
-  </select>
-  <button id="tsBtn" title="Chọn kiểu chữ tiêu đề">🔤 Kiểu chữ</button>
-  <select id="theme" title="Bảng màu">
-    <option value="a">Màu: Champagne vàng</option>
-    <option value="b">Màu: Đỏ đô - chữ vàng</option>
-    <option value="c">Màu: Vàng kim</option>
-  </select>
-  <span class="sep"></span>
-  <button id="save">💾 Lưu giao diện</button>
-  <select id="q" title="Độ nét ảnh xuất (tự giảm nếu vượt giới hạn của trình duyệt)"><option value="2">Độ nét 2×</option><option value="3">Độ nét 3×</option><option value="4">Độ nét 4×</option><option value="5" selected>Độ nét 5× (rất cao)</option><option value="6">Độ nét 6× (siêu nét)</option><option value="8">Độ nét 8× (tối đa)</option></select>
-  <select id="fmt" title="Định dạng ảnh xuất"><option value="png" selected>PNG (không nén)</option><option value="jpg">JPG (nhẹ, chất lượng 98%)</option></select>
-  <button id="png" class="pri">Xuất ảnh</button>
-  <button id="both" class="pri" title="Tự xuất lần lượt 2 ảnh: Nhóm 1 và Nhóm 2">Xuất cả 2 nhóm</button>
-  <button id="pdf" class="pri">Xuất PDF</button>
-  <button id="clr">Xoá danh sách</button>
+<div class="bar vbar">
+  <b class="vt">👁️ Kiểu hiển thị</b>
+  <label class="tick"><input type="checkbox" id="vCard"><span class="bx"></span>Dạng thẻ</label>
+  <label class="tick"><input type="checkbox" id="vList"><span class="bx"></span>Dạng danh sách</label>
+  <span class="sep"></span><span id="upd" class="upd"></span>
 </div>
-<input type="file" id="fl" accept="image/*" style="display:none">
-<div id="tsPanel" data-html2canvas-ignore><h4>50 kiểu chữ cho tên CLB &amp; tiêu đề · xem trước trên nền của bảng màu đang chọn (🌙 hợp nền tối · ☀️ hợp nền sáng · ✦ hợp mọi nền)</h4><div id="tsTabs"><button data-t="all" class="on">Tất cả</button><button data-t="d">🌙 Nền tối / đỏ đô</button><button data-t="l">☀️ Nền sáng / vàng</button></div><div id="tsGrid"></div></div>
-
+<div hidden id="stub"><select id="yr"></select><select id="grp"></select><select id="theme"><option value="a"></option><option value="b"></option><option value="c"></option></select><select id="vw"><option value="card"></option><option value="list"></option></select><input type="checkbox" id="ac"><input type="checkbox" id="nr"><input type="checkbox" id="sp"></div>
 <div class="stage"><div id="poster">
     <div class="bg" id="bg"></div>
   <div class="topdeco" id="topdeco"></div>
   <div class="wrap">
     <header>
       <svg class="hbirds" id="hbirds" viewBox="0 0 1100 280" preserveAspectRatio="xMidYMid slice"></svg>
-      <div id="logoBox" title="Bấm để chọn logo">+ Chọn logo</div>
+      <div id="logoBox">+ Chọn logo</div>
       <div class="htxt">
-        <div id="club" contenteditable="true" spellcheck="false">THƯỢNG CÁT RUNNERS - TCR</div>
-        <div id="title" contenteditable="true" spellcheck="false">VINH DANH BẢNG VÀNG</div>
-        <div id="congrat" contenteditable="true" spellcheck="false">CONGRATULATIONS</div>
-        <div class="grpbox off" id="grpBox"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M21 34 C9 29 4 18 8 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="6" cy="27" rx="2.6" ry="5.4" transform="rotate(-38 6 27)"/><ellipse cx="2.8" cy="17" rx="2.6" ry="5.4" transform="rotate(-12 2.8 17)"/><ellipse cx="4.2" cy="8" rx="2.5" ry="5" transform="rotate(14 4.2 8)"/><ellipse cx="15" cy="28" rx="2.6" ry="5.4" transform="rotate(48 15 28)"/><ellipse cx="11.5" cy="19" rx="2.6" ry="5.4" transform="rotate(32 11.5 19)"/><ellipse cx="12" cy="9" rx="2.4" ry="4.8" transform="rotate(18 12 9)"/></g></svg><div id="group" contenteditable="true" spellcheck="false"></div><svg class="fl" viewBox="0 0 28 36" aria-hidden="true"><path d="M21 34 C9 29 4 18 8 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="6" cy="27" rx="2.6" ry="5.4" transform="rotate(-38 6 27)"/><ellipse cx="2.8" cy="17" rx="2.6" ry="5.4" transform="rotate(-12 2.8 17)"/><ellipse cx="4.2" cy="8" rx="2.5" ry="5" transform="rotate(14 4.2 8)"/><ellipse cx="15" cy="28" rx="2.6" ry="5.4" transform="rotate(48 15 28)"/><ellipse cx="11.5" cy="19" rx="2.6" ry="5.4" transform="rotate(32 11.5 19)"/><ellipse cx="12" cy="9" rx="2.4" ry="4.8" transform="rotate(18 12 9)"/></g></svg></div>
+        <div id="club" spellcheck="false">THƯỢNG CÁT RUNNERS - TCR</div>
+        <div id="title" spellcheck="false">VINH DANH BẢNG VÀNG</div>
+        <div id="congrat" spellcheck="false">CONGRATULATIONS</div>
+        <div class="grpbox off" id="grpBox"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M21 34 C9 29 4 18 8 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="6" cy="27" rx="2.6" ry="5.4" transform="rotate(-38 6 27)"/><ellipse cx="2.8" cy="17" rx="2.6" ry="5.4" transform="rotate(-12 2.8 17)"/><ellipse cx="4.2" cy="8" rx="2.5" ry="5" transform="rotate(14 4.2 8)"/><ellipse cx="15" cy="28" rx="2.6" ry="5.4" transform="rotate(48 15 28)"/><ellipse cx="11.5" cy="19" rx="2.6" ry="5.4" transform="rotate(32 11.5 19)"/><ellipse cx="12" cy="9" rx="2.4" ry="4.8" transform="rotate(18 12 9)"/></g></svg><div id="group" spellcheck="false"></div><svg class="fl" viewBox="0 0 28 36" aria-hidden="true"><path d="M21 34 C9 29 4 18 8 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="6" cy="27" rx="2.6" ry="5.4" transform="rotate(-38 6 27)"/><ellipse cx="2.8" cy="17" rx="2.6" ry="5.4" transform="rotate(-12 2.8 17)"/><ellipse cx="4.2" cy="8" rx="2.5" ry="5" transform="rotate(14 4.2 8)"/><ellipse cx="15" cy="28" rx="2.6" ry="5.4" transform="rotate(48 15 28)"/><ellipse cx="11.5" cy="19" rx="2.6" ry="5.4" transform="rotate(32 11.5 19)"/><ellipse cx="12" cy="9" rx="2.4" ry="4.8" transform="rotate(18 12 9)"/></g></svg></div>
       </div>
     </header>
     <div class="linew"><i>★</i><div class="line"></div><i>★</i></div>
@@ -181,9 +188,9 @@ footer::after{content:"";position:absolute;left:0;right:0;top:-1px;height:78%;z-
   <div class="gb" id="gb"></div>
   <footer id="foot">
     <div class="ft"><div class="ftbox">
-      <b id="f1" contenteditable="true" spellcheck="false">THƯỢNG CÁT RUNNERS - TCR</b>
-      <span id="f2" contenteditable="true" spellcheck="false">Địa chỉ: TDP Thượng Cát, phường Thượng Cát, Hà Nội</span>
-      <span id="f3" contenteditable="true" spellcheck="false">Group: www.facebook.com/group/thuongcatrunners</span>
+      <b id="f1" spellcheck="false">THƯỢNG CÁT RUNNERS - TCR</b>
+      <span id="f2" spellcheck="false">Địa chỉ: TDP Thượng Cát, phường Thượng Cát, Hà Nội</span>
+      <span id="f3" spellcheck="false">Group: www.facebook.com/group/thuongcatrunners</span>
     </div></div>
   </footer>
 </div></div>
@@ -202,7 +209,7 @@ async function dbSet(v){try{const d=await DB();d.transaction('kv','readwrite').o
 async function dbGet(){try{const d=await DB();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
 async function dbSetK(k,v){try{const d=await DB();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
 async function dbGetK(k){try{const d=await DB();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
-let tm;function persist(){clearTimeout(tm);tm=setTimeout(()=>{collect();dbSet(S)},250)}
+function persist(){}
 function syncGroup(){$('#grpBox').classList.toggle('off',!$('#group').textContent.trim())}
 function collect(){S.club=$('#club').textContent;S.title=$('#title').textContent;S.group=$('#group').textContent.trim();S.cong=$('#congrat').textContent.trim();S.f1=$('#f1').textContent;S.f2=$('#f2').textContent;S.f3=$('#f3').textContent}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
@@ -212,40 +219,45 @@ const nk=s=>String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').repl
 /* ô Excel có Alt+Enter (xuống dòng) -> hiện xuống dòng trên web */
 const escbr=s=>esc(String(s??'').replace(/\r\n?/g,'\n').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{2,}/g,'\n').trim()).replace(/\n/g,'<br>');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* ---------- Tự căn ảnh đại diện: nhận diện khuôn mặt -> cắt vuông, mặt ở ~1/3 trên, thấy đầu + vai + thân trên ---------- */
-let FD=null,FDtried=false;
-async function getDetector(){
-  if(FD||FDtried)return FD;FDtried=true;
-  try{
-    const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-    const m=await import(V+'/vision_bundle.mjs');
-    const fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
-    FD=await m.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.5});
-  }catch(e){console.warn('Không tải được bộ nhận diện khuôn mặt — dùng cắt giữa/lệch lên trên',e)}
-  return FD}
-async function faceBox(im){
-  const d=await getDetector();if(!d)return null;
-  const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  try{const r=d.detect(c),bs=(r.detections||[]).map(x=>x.boundingBox).filter(Boolean);if(!bs.length)return null;
-    const b=bs.sort((a,b)=>b.width*b.height-a.width*a.height)[0];
-    return{x:b.originX/k,y:b.originY/k,w:b.width/k,h:b.height/k}}catch(e){return null}}
-const FACE_K=3.1,FACE_Y=.36; /* khung = 3.1 × cao mặt · tâm mặt cách mép trên 36% khung (đổi 2 số này để lấy cận/xa hơn) */
-function frameCrop(W,H,f){
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  if(f){const side=Math.min(Math.max(f.w,f.h)*FACE_K,W,H);
-    return{x:clamp(f.x+f.w/2-side/2,0,W-side),y:clamp(f.y+f.h/2-side*FACE_Y,0,H-side),s:side}}
-  const s=Math.min(W,H);return{x:(W-s)/2,y:H>W?(H-s)*.15:(H-s)/2,s}}
-function cropSquare(file,size){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=async()=>{try{
-    const f=S.ac===false?null:await faceBox(im),{x,y,s}=frameCrop(im.width,im.height,f),c=document.createElement('canvas');
-    const sz=Math.min(size,Math.max(64,Math.round(s)));c.width=c.height=sz;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,x,y,s,s,0,0,sz,sz);
-    URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.95))}catch(e){res(null)}};
-  im.onerror=()=>res(null);im.src=u})}
-function fitLogo(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
-   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/png'))};im.src=u})}
+/* ---------- Dạng danh sách (bảng xếp hạng) ---------- */
+function splitRes(r){const str=String(r.dist||''),tm=str.match(/\d{1,2}\s*[:h]\s*\d{1,2}(?:\s*[:m]\s*\d{1,2})?/i);
+  return{cl:(tm?str.slice(0,tm.index):str).replace(/[\s\-–—|·:,]+$/,'').trim(),tm:tm?tm[0].replace(/\s+/g,''):''}}
+/* ---------- TOP theo từng cự ly: xếp hạng thành tích tốt nhất của mỗi người trong cùng cự ly (toàn bộ dữ liệu, mọi năm) ---------- */
+const TOP_MAX=10; /* chỉ hiện huy hiệu cho TOP 1..TOP_MAX — đổi số này nếu muốn nhiều/ít hơn */
+let TOPM=new Map();
+const topKey=(d,r)=>d.rank<=3?d.rank+'|'+nk(splitRes(r).cl):String(d.rank);
+function buildTopRank(){
+  const best=new Map();
+  for(const m of S.members){const mk=nk(m.name);
+    for(const r of resOf(m)){const d=parseDist(r.dist);if(!isFinite(d.sec))continue;
+      const key=topKey(d,r);let b=best.get(key);if(!b){b=new Map();best.set(key,b)}
+      if(!b.has(mk)||d.sec<b.get(mk))b.set(mk,d.sec)}}
+  TOPM=new Map();
+  for(const [key,b] of best){const arr=[...b].sort((x,y)=>x[1]-y[1]),rm=new Map();let rk=0;
+    arr.forEach(([mk,sec],i)=>{if(i===0||sec!==arr[i-1][1])rk=i+1;rm.set(mk,{rk,sec})});
+    TOPM.set(key,rm)}}
+const TOPSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5a3600" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+function topBadge(m,r){
+  const d=parseDist(r.dist);if(!isFinite(d.sec))return '';
+  const e=(TOPM.get(topKey(d,r))||new Map()).get(nk(m.name));
+  return e&&e.sec===d.sec&&e.rk<=TOP_MAX?`<span class="tp">${TOPSVG}TOP ${e.rk}</span>`:''}
+function listHTML(vis){
+  let h='<div class="lh"><span class="ctr">#</span><span>Vận động viên</span><div class="rg"><span class="ctr">Cự ly</span><span>Thành tích</span><span class="ctr">Pace</span><span>Giải chạy</span></div><span class="ctr">Độ tuổi</span></div>';
+  let cnt=0;
+  vis.forEach(({m,i,rs,stars,d},ix)=>{
+    const newSec=!ix||vis[ix-1].d.rank!==d.rank;if(newSec)cnt=0;cnt++;
+    if(newSec)h+=`<div class="rsep"><b spellcheck="false" data-r="${d.rank}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(rlbl(d.rank))}</b></div>`;
+    const key=nk(m.photo)||nk(m.name),src=S.photos[key],n=S.nr?ix+1:cnt,sp=rs.map(splitRes);
+    const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+    const yrs=[...new Set(rs.map(r=>r.year).filter(Boolean))];
+    const age=(resOf(m).find(r=>r.age)||{}).age||'';
+    const chips=(hasCrown(rs)?`<span class="chip"><img src="${VBM}" alt="">VBM</span>`:'')+yrs.map(y=>`<span class="chip">${esc(y)}</span>`).join('');
+    h+=`<div class="lr"><button class="del" data-html2canvas-ignore data-i="${i}" title="Xoá">×</button>
+      <div class="no">${n}</div>
+      <div class="who"><div class="av">${src?`<img src="${src}" alt="">`:esc(ini)}</div><div class="nmx">${stars?`<div class="stars">${STAR.repeat(stars)}</div>`:''}<div class="lnm">${escbr(m.name)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>
+      <div class="res">${rs.map((r,j)=>`<div class="rg"><div class="ds2">${esc(String(sp[j].cl).replace(/\s*[\r\n]+\s*/g,' '))}</div><div class="mk">${esc(sp[j].tm||'—')}${topBadge(m,r)}</div><div class="pc">${esc(r.pace||'—')}</div><div class="rc">${escbr(r.event)}</div></div>`).join('')}</div>
+      <div class="ag">${esc(age||'—')}</div></div>`});
+  return h}
 
 /* ---------- Render ---------- */
 function render(){
@@ -259,27 +271,30 @@ function render(){
   $('#foot').style.backgroundImage=`url(${S.footBg||DEFAULT_FOOT})`;
   buildDeco();
   const lb=$('#logoBox');lb.classList.toggle('has',!!S.logo);lb.innerHTML=S.logo?`<img src="${S.logo}" alt="logo">`:'+ Chọn logo';
-  const g=$('#grid'),lg=$('#legend');lg.innerHTML='';
-  if(!S.members.length){g.innerHTML='<div class="empty">Bấm “Nạp Excel” để thêm thành viên vinh danh<br><small>Cột: Tên · Cự ly · Thành tích · Giải chạy · Ảnh đại diện — 1 người chạy nhiều giải: mỗi giải 1 dòng, cùng tên sẽ tự gộp</small></div>';return}
-  refreshYears();
-   const vis=S.members.map((m,i)=>({m,i,rs:resOf(m).filter(inView)})).filter(x=>x.rs.length)
+  const g=$('#grid'),lg=$('#legend');lg.innerHTML='';g.classList.toggle('list',S.vw==='list');g.classList.toggle('nort',!!S.nr);$('#nr').checked=!!S.nr;$('#sp').checked=!!S.sp;$('#vw').value=S.vw||'card';
+  if(!S.members.length){g.innerHTML='<div class="empty">Chưa có dữ liệu — hãy bấm “🔄 Cập nhật trang Xem” trên trang Admin</div>';return}
+  refreshYears();buildTopRank();
+   const base=S.members.map((m,i)=>({m,i,rs:resOf(m).filter(inView)})).filter(x=>x.rs.length);
+   /* Xếp riêng từng cự ly: 1 người chạy FM + HM sẽ có 1 dòng ở mục FM và 1 dòng ở mục HM; mỗi mục xếp theo thành tích của chính cự ly đó */
+   const exp=S.sp?base.flatMap(x=>{const by=new Map();x.rs.forEach(r=>{const q=parseDist(r.dist).rank;if(!by.has(q))by.set(q,[]);by.get(q).push(r)});return [...by.values()].map(rs=>({...x,rs}))}):base;
+   const vis=exp
      .map((x,k)=>({...x,k,d:parseDist(x.rs[0].dist)}))
      .sort((a,b)=>a.d.rank-b.d.rank||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.k-b.k);
    if(!vis.length){g.innerHTML='<div class="empty">Chưa có thành viên cho lựa chọn năm / nhóm này</div>';return}
    /* Nhóm Ultra · Ironman · Triathlon · FM: có bông lúa 2 bên; số sao tính theo thành tích cao nhất của người đó (xem starsOf) */
    vis.forEach(x=>{x.g1=x.d.rank<=4;x.stars=starsOf(x.d)});
-   g.innerHTML=vis.map(({m,i,rs,g1,stars,d},ix)=>{
+   g.innerHTML=S.vw==='list'?listHTML(vis):vis.map(({m,i,rs,g1,stars,d},ix)=>{
      /* tiêu đề giữa đường line = tên cự ly; đổi chữ ở RLBL */
      /* đường line phân tách khi đổi cự ly (Ultra · Ironman · Triathlon · FM · HM · 10KM · 5KM · 1500m) */
-     const dv=(!ix||vis[ix-1].d.rank!==d.rank)?`<div class="rsep"><b contenteditable="true" spellcheck="false" data-r="${d.rank}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(rlbl(d.rank))}</b></div>`:'';
+     const dv=(!ix||vis[ix-1].d.rank!==d.rank)?`<div class="rsep"><b spellcheck="false" data-r="${d.rank}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(rlbl(d.rank))}</b></div>`:'';
      const star=isStar({results:rs}),other=g1,nstar=stars||0;
      const key=nk(m.photo)||nk(m.name),src=S.photos[key],vb=hasCrown(rs)?`<img class="vbm" src="${VBM}" alt="">`:'';
      const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
      return dv+`<div class="card${g1?' g1':''}${nstar?' st':''}"><button class="del" data-html2canvas-ignore data-i="${i}" title="Xoá">×</button>
        <div class="pw">${src?`<div class="ph${star?' star':''}"><img src="${src}" alt=""></div>`:`<div class="ph no${star?' star':''}">${esc(ini)}</div>`}${other?RICE:''}${vb}${nstar?`<div class="stars">${STAR.repeat(nstar)}</div>`:''}</div>
-      <div class="nm">${escbr(m.name)}</div>${rs.map((r,j)=>`<div class="ds${j?' n2':''}">${escbr(r.dist)}</div><div class="ev">${escbr(r.event)}</div>`).join('')}</div>`}).join('');
+      <div class="nm">${escbr(m.name)}</div>${rs.map((r,j)=>`<div class="ds${j?' n2':''}">${escbr(r.dist)}${topBadge(m,r)}</div><div class="ev">${escbr(r.event)}</div>`).join('')}</div>`}).join('');
    /* chú thích dưới khung: hiện khi có thành viên được gắn logo VBM */
-   if(vis.some(x=>hasCrown(x.rs)))lg.innerHTML=`<img class="lgi" src="${VBM}" alt=""><span id="lgt" contenteditable="true" spellcheck="false" title="Bấm để sửa chú thích">${esc(S.lg||LG_DEFAULT)}</span>`;
+   if(vis.some(x=>hasCrown(x.rs)))lg.innerHTML=`<img class="lgi" src="${VBM}" alt=""><span id="lgt" spellcheck="false" title="Bấm để sửa chú thích">${esc(S.lg||LG_DEFAULT)}</span>`;
 }
 $('#legend').addEventListener('input',e=>{const t=e.target.closest('#lgt');if(!t)return;const v=t.textContent.replace(/\s+/g,' ').trim();if(v)S.lg=v;else delete S.lg;persist()});
 $('#legend').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#lgt')){e.preventDefault();e.target.blur()}});
@@ -289,286 +304,6 @@ $('#grid').addEventListener('input',e=>{const b=e.target.closest('.rsep b');if(!
 $('#grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.rsep b')){e.preventDefault();e.target.blur()}});
 $('#grid').addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.rsep b');if(b&&!b.textContent.trim())b.textContent=rlbl(+b.dataset.r)});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.del');if(b){S.members.splice(+b.dataset.i,1);render();persist()}});
-
-/* ---------- Nhập dữ liệu: mỗi sheet/tab = 1 năm; bỏ qua dòng thiếu Cự ly ---------- */
-/* Cột mới: Tên · Cự ly · Thành tích · Giải chạy · Ảnh đại diện (tự nhận theo tiêu đề; file cũ 4 cột vẫn đọc được) */
-function colMap(h){
-  const m={name:0,dist:1,time:-1,event:2,photo:3};
-  if(!h)return m;
-  const f=re=>h.findIndex(x=>re.test(nk(x)));
-  const iT=f(/^thanhtich|^kyluc|^time$|^ketqua/);
-  if(iT>=0){
-    const iN=f(/^ten|^name|^hovaten/),iD=f(/^culy|^dist/),iE=f(/^giai/),iP=f(/^anh|^photo|^avatar/);
-    return{name:iN>=0?iN:0,dist:iD>=0?iD:1,time:iT,event:iE>=0?iE:3,photo:iP>=0?iP:4}}
-  return m}
-/* Ô giờ của Excel có thể ra số thập phân (vd 0.2069) -> đổi lại thành 4:58 / 1:09:30 */
-function fmtTime(v){
-  if(typeof v==='number'&&isFinite(v)&&v>0){
-    let t=Math.round(v*86400),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;
-    return h+':'+String(m).padStart(2,'0')+(sc?':'+String(sc).padStart(2,'0'):'')}
-  return String(v==null?'':v).trim()}
-function ingest(list){
-  let all=[],skipped=0;
-  for(const {name:sn,rows} of list){
-    const year=((String(sn).match(/(?:19|20)\d{2}/)||[''])[0]);
-    let start=0,hdr=null;if(rows[0]&&/ten|name/.test(nk(rows[0][0]))){start=1;hdr=rows[0]}
-    const C=colMap(hdr),cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
-    const named=rows.slice(start).filter(r=>String(r[C.name]).trim()),okRows=named.filter(r=>String(cell(r,C.dist)).trim());skipped+=named.length-okRows.length;
-    all=all.concat(okRows.map(r=>{
-      const cl=String(cell(r,C.dist)).trim(),tm=C.time>=0?fmtTime(cell(r,C.time)):'';
-      /* gộp Cự ly + Thành tích thành "FM - 4:57" để bảng vàng hiển thị & xếp hạng như cũ */
-      return{name:String(r[C.name]).trim(),dist:tm?cl+' - '+tm:cl,event:String(cell(r,C.event)).trim(),photo:String(cell(r,C.photo)||'').trim(),year}}));
-  }
-  S.members=sortMembers(all);return skipped}
-
-/* ---------- Google Sheets (đặt chia sẻ 'Bất kỳ ai có liên kết') ---------- */
-const GS_ID='1YNdX9OvexhPvBX41THCOlyXBFFBs18O8',GS_TABS=['2026','2027'];
-async function gsFetch(id,tab){
-  const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
-  const t=await r.text();if(!r.ok||/^\s*</.test(t))throw new Error('gs');return t}
-/* Ảnh & logo: để CÙNG thư mục với index.html (hoặc thư mục con anh/). Cột 'Ảnh đại diện' ghi tên file hoặc link https://...
-   Nếu tên lệch hoa/thường, dấu, đuôi file -> trên GitHub Pages tự dò danh sách file qua GitHub API để ghép đúng. */
-const IMG_DIR='anh-thanh-vien'; /* tên thư mục chứa ảnh thành viên (cùng chỗ với index.html) */
-const IMG_EXT=['jpg','jpeg','png','webp'],encP=p=>p.split('/').map(encodeURIComponent).join('/');
-let ghMap=null;
-async function ghList(){
-  if(ghMap)return ghMap;ghMap={};
-  try{
-    const h=location.hostname;if(!/\.github\.io$/.test(h))return ghMap;
-    const seg=location.pathname.split('/')[1]||'',owner=h.split('.')[0],repo=(seg&&!/\./.test(seg))?seg:h;
-    for(const dir of ['',IMG_DIR]){
-      const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${dir}`);if(!r.ok)continue;
-      for(const f of await r.json())if(f.type==='file'&&/\.(jpe?g|png|webp|svg|gif)$/i.test(f.name))ghMap[nk(f.name)]=ghMap[nk(f.name)]||f.path}
-  }catch(e){}
-  return ghMap}
-async function getImg(u){try{const r=await fetch(u);if(!r.ok)return null;const b=await r.blob();return b.type.startsWith('image/')?b:null}catch(e){return null}}
-async function fetchFolderPhotos(){
-  let got=0;const uniq=new Map(),lost=[];
-  S.members.forEach(m=>{const k=nk(m.photo)||nk(m.name);if(!S.photos[k])uniq.set(k,m)});
-  const jobs=[...uniq.entries()];
-  for(let i=0;i<jobs.length;i+=6){
-    await Promise.all(jobs.slice(i,i+6).map(async([k,m])=>{
-      const b=(m.photo||'').trim();let c=[];
-      if(/^https?:\/\//i.test(b))c=[b];
-      else{const base=b||nk(m.name),names=/\.\w{3,4}$/.test(base)?[base]:IMG_EXT.map(x=>`${base}.${x}`);
-        names.forEach(n=>{c.push(encP(n),IMG_DIR+'/'+encP(n))})}
-      let bl=null;for(const u of c){bl=await getImg(u);if(bl)break}
-      if(!bl){const p=(await ghList())[k];if(p)bl=await getImg(encP(p))}
-      if(bl){const d=await cropSquare(bl,1000);if(d){S.photos[k]=d;got++;return}}
-      lost.push(b||m.name)}))}
-  if(lost.length)console.warn('Chưa tìm thấy ảnh:',lost);
-  return got}
-async function loadLogo(){
-  let bl=null;
-  for(const n of ['logo.png','logo.jpg','logo.jpeg','logo.webp','logo.svg']){for(const p of [n,IMG_DIR+'/'+n]){bl=await getImg(p);if(bl)break}if(bl)break}
-  if(!bl){const p=(await ghList())['logo'];if(p)bl=await getImg(encP(p))}
-  if(!bl)return false;
-  const d=await fitLogo(bl);if(d&&d.length>200){S.logo=d;return true}return false}
-/* Logo vinh danh: đọc file vbmlogo.png đặt CÙNG thư mục với file này (hoặc trong thư mục ảnh); không có file thì dùng bản nhúng sẵn */
-async function loadBadge(){
-  let bl=null;
-  for(const n of ['vbmlogo.png','vbmlogo.webp','vbmlogo.jpg','vbmlogo.jpeg']){for(const p of [n,IMG_DIR+'/'+n]){bl=await getImg(p);if(bl)break}if(bl)break}
-  if(!bl){const p=(await ghList())['vbmlogo'];if(p)bl=await getImg(encP(p))}
-  if(!bl)return false;
-  const d=await new Promise(res=>{const u=URL.createObjectURL(bl),im=new Image();
-    im.onload=()=>{/* giữ nguyên tỉ lệ file gốc (không cắt, không méo), chỉ bỏ viền trong suốt thừa và thu nhỏ tối đa 512px */
-      const k=Math.min(1,512/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
-      const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-      let out=c;
-      try{const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
-        for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-        if(x1>=x0&&y1>=y0&&(x1-x0+1<w||y1-y0+1<h)){out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(c,x0,y0,out.width,out.height,0,0,out.width,out.height)}}catch(e){}
-      res(out.toDataURL('image/png'))};
-    im.onerror=()=>res(null);im.src=u});
-  if(d&&d.length>200){VBM=d;return true}return false}
-async function loadSheets(silent){
-  const id=S.gsId||GS_ID,tabs=(S.gsTabs&&S.gsTabs.length)?S.gsTabs:GS_TABS;
-  if(!id)return false;
-  if(!silent)toast('Đang tải dữ liệu từ Google Sheets…');
-  const list=[],seen=new Set(),bad=[];
-  for(const tab of tabs){
-    try{const t=await gsFetch(id,tab);if(seen.has(t)){bad.push(tab);continue}seen.add(t);
-      const wb=XLSX.read(t,{type:'string'});list.push({name:tab,rows:XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})})}
-    catch(e){bad.push(tab)}}
-  if(!list.length){if(!silent)toast('Không đọc được Google Sheets — kiểm tra: đã chia sẻ “Bất kỳ ai có liên kết”, file là Google Sheets (không phải .xlsx), tên tab đúng');return false}
-  const sk=ingest(list);await matchPool();render();persist();
-  const got=await fetchFolderPhotos();render();persist();
-  const miss=S.members.filter(m=>!S.photos[nk(m.photo)||nk(m.name)]).length;
-  toast(`Đã tải ${S.members.length} thành viên từ Google Sheets`+(sk?` · bỏ qua ${sk} dòng thiếu cự ly`:'')+(bad.length?` · tab lỗi/không có: ${bad.join(', ')}`:'')+(miss?` · ${miss} người chưa có ảnh`:' · đủ ảnh ✔'));
-  return true}
-$('#ac').onchange=e=>{S.ac=e.target.checked;persist();toast(S.ac?'Bật tự căn mặt — bấm “Căn lại ảnh” để áp dụng cho ảnh đã có':'Tắt tự căn — cắt vuông ở giữa')};
-$('#reac').onclick=async()=>{
-  if(!S.members.length){toast('Chưa có thành viên');return}
-  toast('Đang căn lại ảnh… (lần đầu cần tải bộ nhận diện khuôn mặt)');
-  S.photos={};await matchPool();const n=await fetchFolderPhotos();render();persist();
-  toast(`Đã căn lại ${Object.keys(S.photos).length} ảnh`+(FD?'':' · không tải được bộ nhận diện mặt, đang dùng cắt giữa'))};
-$('#gs').onclick=()=>loadSheets(false);
-$('#gsCfg').onclick=()=>{
-  const v=prompt('Dán liên kết hoặc mã Google Sheets:',S.gsId||GS_ID);if(v===null)return;
-  const m=String(v).match(/\/d\/([\w-]+)/);S.gsId=(m?m[1]:String(v).trim())||GS_ID;
-  const t=prompt('Tên các tab (mỗi tab 1 năm), cách nhau dấu phẩy:',((S.gsTabs&&S.gsTabs.length)?S.gsTabs:GS_TABS).join(', '));
-  if(t!==null)S.gsTabs=t.split(',').map(x=>x.trim()).filter(Boolean);
-  persist();loadSheets(false)};
-
-/* ---------- Excel ---------- */
-$('#fx').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{
-    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
-    const skipped=ingest(wb.SheetNames.map(sn=>({name:sn,rows:XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''})})));S.year='';
-    await matchPool();render();persist();await fetchFolderPhotos();render();persist();
-    const miss=S.members.filter(m=>!S.photos[nk(m.photo)||nk(m.name)]).length;
-    toast(`Đã nạp & sắp xếp ${S.members.length} thành viên`+(skipped?` · bỏ qua ${skipped} dòng thiếu cự ly`:'')+(miss?` · ${miss} người chưa có ảnh — hãy chọn thư mục ảnh`:' · đủ ảnh ✔'));
-  }catch(err){toast('Không đọc được file Excel')}
-  e.target.value='';
-};
-async function matchPool(){
-  const need=new Set(S.members.map(m=>nk(m.photo)||nk(m.name)));
-  for(const k of need){if(!S.photos[k]&&pool[k]){const d=await cropSquare(pool[k],1000);if(d)S.photos[k]=d}}
-}
-async function takePhotos(files){
-  files=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp)$/i.test(f.name));
-  files.forEach(f=>pool[nk(f.name)]=f);
-  const before=Object.keys(S.photos).length;
-  await matchPool();render();persist();
-  toast(`Đã ghép ${Object.keys(S.photos).length-before} ảnh mới / ${files.length} ảnh đã chọn`);
-}
-$('#fp').onchange=async e=>{await takePhotos(e.target.files);e.target.value=''};
-$('#fd').onchange=async e=>{await takePhotos(e.target.files);e.target.value=''};
-
-$('#tpl').onclick=()=>{
-  const H=['Tên','Cự ly','Thành tích','Giải chạy','Ảnh đại diện'];
-  const mk=rows=>{const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws['!cols']=[{wch:22},{wch:12},{wch:12},{wch:40},{wch:22}];return ws};
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,mk([['Nguyễn Quyết','FM','4:57','VnExpress Marathon Hanoi Midnight','nguyenquyet.jpg'],['Nguyễn Quyết','HM','1:09','Hạ Long Heritage','nguyenquyet.jpg'],['Trần Thị Mai','HM','2:05','Hanoi Half Marathon','tranthimai.jpg']]),'2026');
-  XLSX.utils.book_append_sheet(wb,mk([['Trần Thị Mai','FM','4:40','Hà Nội Marathon','tranthimai.jpg']]),'2027');
-  XLSX.writeFile(wb,'mau-thanh-vien-TCR.xlsx')};
-
-/* ---------- Logo / title / editing ---------- */
-function shrink(file,max){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
-   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9))};im.src=u})}
-$('#ffb').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.footBg=await shrink(f,1800);render();persist();toast('Đã đổi ảnh nền footer');e.target.value=''};
-$('#theme').onchange=e=>{S.theme=e.target.value;render();persist()};
-$('#logoBox').onclick=()=>$('#fl').click();
-$('#fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.logo=await fitLogo(f);render();persist();e.target.value=''};
-const GROUPS={g1:'NHÓM ULTRA · IRONMAN · FM',g2:'NHÓM HM · 10KM · 5KM · 1500M'};
-/* Nhóm 1: Ultra, Ironman, Triathlon, FM (hạng 1-4) · Nhóm 2: HM, 10KM, 5KM, 1500m (còn lại) — theo thành tích cao nhất của mỗi người */
-const grpOfRes=r=>parseDist(r.dist).rank<=4?'g1':'g2';
-/* Một người có 2 cự ly (vd FM + HM): mỗi cự ly tự vào đúng nhóm của nó; r nào qua bộ lọc năm + nhóm thì được hiện */
-const inView=r=>(!S.year||(r.year||'')===S.year)&&(!S.view||grpOfRes(r)===S.view);
-const hasView=(k)=>S.members.some(m=>resOf(m).some(r=>(!S.year||(r.year||'')===S.year)&&grpOfRes(r)===k));
-function refreshYears(){
-  const ys=[...new Set(S.members.flatMap(m=>resOf(m).map(r=>r.year||'')).filter(Boolean))].sort(),sel=$('#yr');
-  sel.innerHTML='<option value="">Tất cả năm</option>'+ys.map(y=>`<option>${esc(y)}</option>`).join('');
-  if(S.year&&!ys.includes(S.year))S.year='';
-  sel.value=S.year||''}
-$('#yr').onchange=e=>{S.year=e.target.value;render();persist()};
-const yTag=()=>S.year?'-'+S.year:'';
-$('#grp').onchange=e=>{const v=e.target.value,g=$('#group');
-  if(v==='__custom'){e.target.value=S.view||'';g.textContent=g.textContent.trim()||'NHẬP NỘI DUNG';syncGroup();g.focus();document.getSelection().selectAllChildren(g);persist();return}
-  S.view=v;S.group=v?GROUPS[v]:'';render();persist()};
-$('#preset').onchange=e=>{if(e.target.value){$('#title').textContent=e.target.value;persist()}e.target.value=''};
-$('#group').addEventListener('input',syncGroup);
-['#club','#title','#group','#congrat','#f1','#f2','#f3'].forEach(s=>$(s).addEventListener('input',persist));
-$('#save').onclick=async()=>{collect();await dbSet(S);toast('Đã lưu giao diện — lần sau mở lại sẽ tự khôi phục')};
-$('#clr').onclick=()=>{if(confirm('Xoá toàn bộ danh sách thành viên?')){S.members=[];S.photos={};pool={};render();persist()}};
-
-/* ---------- Cố định phông chữ: tải phông Google về dạng base64 nhúng thẳng vào trang ---------- */
-const FONT_URL='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Playfair+Display:wght@700;900&display=swap';
-let FONT_EMBED='',fontP=null;
-const blob2url=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-function loadFonts(){
-  if(fontP)return fontP;
-  fontP=(async()=>{
-    try{
-      let css=await dbGetK('fontcss2');
-      if(!css){
-        css=await (await fetch(FONT_URL)).text();
-        const urls=[...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))],map={};
-        await Promise.all(urls.map(async u=>{map[u]=await blob2url(await (await fetch(u)).blob())}));
-        css=css.replace(/url\((https:[^)]+)\)/g,(m,u)=>`url(${map[u]})`);
-        dbSetK('fontcss2',css);
-      }
-      FONT_EMBED=css;
-      let st=document.getElementById('fontEmb');
-      if(!st){st=document.createElement('style');st.id='fontEmb';document.head.appendChild(st)}
-      st.textContent=css;
-    }catch(e){console.warn('Không nhúng được phông',e)}
-    const t='THƯỢNG CÁT RUNNERS ƯỢẶẨỖ àáảãạ';
-    await Promise.all(['400','600','800','900'].map(w=>document.fonts.load(`${w} 20px 'Be Vietnam Pro'`,t).catch(()=>0)).concat(['700','900'].map(w=>document.fonts.load(`${w} 20px 'Playfair Display'`,'ABC').catch(()=>0))));
-    await document.fonts.ready;
-    return FONT_EMBED;
-  })();
-  return fontP;
-}
-loadFonts();
-
-/* ---------- Export ---------- */
-const QR=()=>+($('#q').value)||3;
-/* Chụp poster bằng chính engine của trình duyệt (html-to-image): giữ đúng màu, gradient, neon, bóng mờ.
-   Nếu lỗi mới dùng html2canvas làm phương án dự phòng. Trả về canvas có thuộc tính _r = độ nét. */
-async function snap(ratio){
-  ratio=ratio||QR();
-  const z=poster.style.zoom;poster.style.zoom=1;
-  document.activeElement&&document.activeElement.blur();
-  /* giới hạn kích thước canvas của trình duyệt: Chrome/Edge ~16384px mỗi cạnh, iPhone/iPad/Safari ~16,7 triệu điểm ảnh */
-  {const W=poster.offsetWidth,H=poster.offsetHeight,ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||/^((?!chrome|android).)*safari/i.test(ua);
-   const lim=Math.min((ios?4096:16384)/W,(ios?4096:16384)/H,Math.sqrt((ios?16000000:150000000)/(W*H)));
-   if(ratio>lim){const r2=Math.max(1,Math.floor(lim*10)/10);toast(`Trình duyệt chỉ cho tối đa ~${r2}× với bảng này — đã tự hạ độ nét xuống ${r2}×`);ratio=r2}}
-  try{
-    await loadFonts();
-    if(window.htmlToImage){
-      try{
-        const opts={pixelRatio:ratio,cacheBust:false,filter:n=>!(n.dataset&&n.dataset.html2canvasIgnore!==undefined)};
-        if(FONT_EMBED)opts.fontEmbedCSS=FONT_EMBED;else{try{opts.fontEmbedCSS=await htmlToImage.getFontEmbedCSS(poster)}catch(e){}}
-        opts.width=poster.offsetWidth;opts.height=poster.offsetHeight;opts.style={zoom:'1',margin:'0'};
-        if(/^((?!chrome|android).)*safari/i.test(navigator.userAgent))await htmlToImage.toCanvas(poster,opts); /* Safari: lượt chụp đầu để nạp ảnh/phông */
-        const c=await htmlToImage.toCanvas(poster,opts);c._r=ratio;return c;
-      }catch(e){console.warn('html-to-image lỗi, dùng dự phòng',e)}
-    }
-    const f=FX[(S.tstyle||0)-1],cv={};
-    if(f){cv.club=fxCanvas($('#club'),f,1);cv.title=fxCanvas($('#title'),f,.6)}
-    const c=await html2canvas(poster,{scale:Math.min(ratio,3),useCORS:true,backgroundColor:'#7A0C12',windowWidth:1300,
-      onclone:doc=>{if(!f)return;
-        for(const id of ['club','title','group']){const el=doc.getElementById(id),c=cv[id];if(!c)continue;
-          el.textContent='';el.style.cssText+=`;background:none;filter:none;text-shadow:none;color:transparent;position:relative;width:${c.w}px;height:${c.h}px`;
-          const im=doc.createElement('img');im.src=c.url;
-          im.style.cssText=`position:absolute;left:-${c.pad}px;top:-${c.pad}px;width:${c.w+c.pad*2}px;height:${c.h+c.pad*2}px;max-width:none`;
-          el.appendChild(im)}}});
-    c._r=Math.min(ratio,3);return c;
-  }finally{poster.style.zoom=z}
-}
-const saveBlob=(blob,name)=>{const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
-const FMT=()=>$('#fmt').value==='jpg'?'jpg':'png';
-/* canvas -> file theo định dạng đã chọn (JPG: nền trắng phía sau, chất lượng 98%) */
-async function canvasFile(c){
-  if(FMT()==='jpg'){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);
-    return{blob:await new Promise(r=>o.toBlob(r,'image/jpeg',.98)),ext:'jpg'}}
-  return{blob:await new Promise(r=>c.toBlob(r,'image/png')),ext:'png'}}
-$('#png').onclick=async()=>{toast('Đang tạo ảnh độ nét cao…');
-  try{const c=await snap(),{blob,ext}=await canvasFile(c);if(!blob)throw new Error('toBlob null');
-    saveBlob(blob,`vinh-danh-TCR${yTag()}${S.view?'-'+(S.view==='g1'?'nhom1':'nhom2'):''}.${ext}`);
-    toast(`Đã xuất ${ext.toUpperCase()} ${c.width}×${c.height}px (${c._r}×${ext==='png'?', không nén':', chất lượng 98%'})`)}
-  catch(e){console.error(e);toast('Xuất ảnh lỗi — thử giảm độ nét xuống 3×')}};
-$('#both').onclick=async()=>{
-  const keep={v:S.view,g:S.group};let n=0;
-  try{for(const k of ['g1','g2']){
-    if(!hasView(k))continue;
-    S.view=k;S.group=GROUPS[k];render();toast(`Đang xuất ảnh ${GROUPS[k]}…`);
-    await new Promise(r=>setTimeout(r,300));
-    const c=await snap(),{blob:b,ext}=await canvasFile(c);
-    saveBlob(b,`vinh-danh-TCR${yTag()}-${k==='g1'?'nhom1':'nhom2'}.${ext}`);n++;
-    await new Promise(r=>setTimeout(r,700))}
-    toast(n?`Đã xuất ${n} ảnh ${FMT().toUpperCase()} (nếu trình duyệt hỏi, hãy cho phép tải nhiều file)`:'Chưa có thành viên để xuất')}
-  catch(e){console.error(e);toast('Xuất lỗi — thử giảm độ nét xuống 2×')}
-  finally{S.view=keep.v;S.group=keep.g;render();persist()}};
-$('#pdf').onclick=async()=>{toast('Đang tạo PDF độ nét cao…');
-  try{const c=await snap(Math.min(QR(),4)),w=c.width/c._r,h=c.height/c._r;
-    const {jsPDF}=window.jspdf;const p=new jsPDF({unit:'px',format:[w,h],orientation:w>h?'l':'p',hotfixes:['px_scaling'],compress:true});
-    p.addImage(c.toDataURL('image/png'),'PNG',0,0,w,h,undefined,'FAST');p.save(`vinh-danh-TCR${yTag()}${S.view?'-'+(S.view==='g1'?'nhom1':'nhom2'):''}.pdf`);toast(`Đã xuất PDF (ảnh ${c.width}×${c.height}px, không nén mất chất lượng)`)}
-  catch(e){console.error(e);toast('Xuất PDF lỗi — thử giảm độ nét xuống 2×')}};
-
 
 /* ---------- Sắp xếp thành viên theo cự ly ---------- */
 const LG_DEFAULT='Thành viên đã lên bảng vàng VietNam’s Best Marathon';
@@ -600,13 +335,13 @@ function parseDist(str){
   return{rank,sec,c}
 }
 /* Một thành viên có thể có nhiều cự ly ở nhiều giải: các dòng cùng tên được gộp lại */
-const resOf=m=>(m.results&&m.results.length)?m.results:[{dist:m.dist||'',event:m.event||'',year:m.year||''}];
+const resOf=m=>(m.results&&m.results.length)?m.results:[{dist:m.dist||'',event:m.event||'',year:m.year||'',pace:m.pace||'',age:m.age||''}];
 function mergeMembers(list){
   const map=new Map();
   for(const m of list){const k=nk(m.name);if(!k)continue;
     let t=map.get(k);if(!t){t={name:m.name,photo:m.photo||'',results:[]};map.set(k,t)}
     if(!t.photo&&m.photo)t.photo=m.photo;
-    for(const r of resOf(m))if(!t.results.some(x=>nk(x.dist)===nk(r.dist)&&nk(x.event)===nk(r.event)&&(x.year||'')===(r.year||'')))t.results.push({dist:r.dist||'',event:r.event||'',year:r.year||''})}
+    for(const r of resOf(m))if(!t.results.some(x=>nk(x.dist)===nk(r.dist)&&nk(x.event)===nk(r.event)&&(x.year||'')===(r.year||'')))t.results.push({dist:r.dist||'',event:r.event||'',year:r.year||'',pace:r.pace||'',age:r.age||''})}
   return [...map.values()]
 }
 /* Sắp xếp: thành tích cao nhất lên đầu, không phân biệt giải chạy.
@@ -789,61 +524,42 @@ function applyFx(i){
   if(!f){['--g','--f1','--f2'].forEach(v=>poster.style.removeProperty(v));return}
   poster.style.setProperty('--g',fxGrad(f));poster.style.setProperty('--f1',fxFilter(f,1));poster.style.setProperty('--f2',fxFilter(f,.6));
 }
-/* Xuất ảnh: vẽ lại chữ gradient bằng canvas (html2canvas không hỗ trợ chữ gradient) */
-function fxCanvas(el,f,k){
-  const cs=getComputedStyle(el),r=el.getBoundingClientRect(),w=r.width,h=r.height,pad=60,SC=2;
-  const c=document.createElement('canvas');c.width=Math.ceil((w+pad*2)*SC);c.height=Math.ceil((h+pad*2)*SC);
-  const x=c.getContext('2d');x.scale(SC,SC);x.translate(pad,pad);
-  x.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.textBaseline='alphabetic';x.lineJoin='round';
-  const hasLS='letterSpacing' in x;if(hasLS)x.letterSpacing=cs.letterSpacing;
-  const txt=el.textContent,m=x.measureText(txt),fs=parseFloat(cs.fontSize);
-  const asc=m.fontBoundingBoxAscent||fs*.95,dsc=m.fontBoundingBoxDescent||fs*.25;
-  const tx=parseFloat(cs.paddingLeft)||0,ty=h/2+(asc-dsc)/2,ls=parseFloat(cs.letterSpacing)||0;
-  const [,,ang,stops,o,xt,n,s]=f;
-  const th=ang*Math.PI/180,dx=Math.sin(th),dy=-Math.cos(th),L=Math.abs(w*dx)+Math.abs(h*dy);
-  const g=x.createLinearGradient(w/2-dx*L/2,h/2-dy*L/2,w/2+dx*L/2,h/2+dy*L/2);
-  stops.forEach((cl,i)=>g.addColorStop(stops.length>1?i/(stops.length-1):0,cl));
-  const put=(mode,oy)=>{if(hasLS){mode==='s'?x.strokeText(txt,tx,ty+oy):x.fillText(txt,tx,ty+oy)}
-    else{let px=tx;for(const ch of txt){mode==='s'?x.strokeText(ch,px,ty+oy):x.fillText(ch,px,ty+oy);px+=x.measureText(ch).width+ls}}};
-  const ow=o?o[1]*k:0,depth=xt?Math.max(1,Math.round(xt[1]*k)):0;
-  const shape=(oy,fill,stroke)=>{if(ow||stroke){x.lineWidth=2*(ow||0)||0.01;x.strokeStyle=stroke;if(ow)put('s',oy)}x.fillStyle=fill;put('f',oy)};
-  const under=(color,blur,oy)=>{x.save();x.shadowColor=color;x.shadowBlur=blur*SC;x.shadowOffsetX=0;x.shadowOffsetY=oy*SC;
-    shape(depth,xt?xt[0]:(o?o[0]:'#000'),xt?xt[0]:(o?o[0]:'#000'));x.restore()};
-  if(s)under(`rgba(30,0,0,${s})`,7*k,5*k+0);
-  if(n){[3,10,22].forEach(b=>under(n[0],b*k,0))}
-  for(let i=depth;i>=1;i--)shape(i,xt[0],xt[0]);
-  if(o){x.lineWidth=2*ow;x.strokeStyle=o[0];put('s',0)}
-  x.fillStyle=g;put('f',0);
-  return{url:c.toDataURL('image/png'),w,h,pad};
-}
-const THEME_BG={a:'#F3DCA2',b:'#6E0E15',c:'#E8B63A'};
-let fxTab='all';
-function buildTiles(){
-  const bg=THEME_BG[S.theme||'a'],cur=S.tstyle||0,cs=getComputedStyle(poster);
-  const tag={d:'🌙',l:'☀️',a:'✦'};
-  let h=`<div class="tile${cur===0?' sel':''}" data-i="0" style="background:${bg}"><span class="a" style="color:${cs.getPropertyValue('--club')};text-shadow:${cs.getPropertyValue('--clubsh')};background:none">THƯỢNG CÁT</span><small>0. Mặc định theo bảng màu</small></div>`;
-  FX.forEach((f,i)=>{
-    if(fxTab==='d'&&f[1]==='l'||fxTab==='l'&&f[1]==='d')return;
-    h+=`<div class="tile${cur===i+1?' sel':''}" data-i="${i+1}" style="background:${bg}"><span class="a fxp" style="background-image:${fxGrad(f)};filter:${fxFilter(f,.43)}">THƯỢNG CÁT</span><small>${i+1}. ${tag[f[1]]} ${esc(f[0])}</small></div>`});
-  $('#tsGrid').innerHTML=h;
-  document.querySelectorAll('#tsTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fxTab));
-}
-$('#tsBtn').onclick=e=>{e.stopPropagation();const pn=$('#tsPanel');
-  if(pn.classList.toggle('on')){pn.style.top=($('.bar').getBoundingClientRect().bottom+6)+'px';buildTiles()}};
-$('#tsTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fxTab=b.dataset.t;buildTiles()}});
-$('#tsGrid').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
-  S.tstyle=+t.dataset.i;applyFx(S.tstyle);buildTiles();persist();toast(S.tstyle?'Kiểu chữ '+S.tstyle+': '+FX[S.tstyle-1][0]:'Kiểu chữ mặc định')});
-document.addEventListener('click',e=>{if(!e.target.closest('#tsPanel,#tsBtn'))$('#tsPanel').classList.remove('on')});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#tsPanel').classList.remove('on')});
-
-/* ---------- Scale + init ---------- */
+/* ---------- TRANG XEM: chỉ hiển thị, dữ liệu lấy từ trang Admin ---------- */
+const GROUPS={g1:'NHÓM ULTRA · IRONMAN · FM',g2:'NHÓM HM · 10KM · 5KM · 1500M'};
+const grpOfRes=r=>parseDist(r.dist).rank<=4?'g1':'g2';
+const inView=r=>(!S.year||(r.year||'')===S.year)&&(!S.view||grpOfRes(r)===S.view);
+function refreshYears(){const ys=[...new Set(S.members.flatMap(m=>resOf(m).map(r=>r.year||'')).filter(Boolean))].sort();if(S.year&&!ys.includes(S.year))S.year=''}
+function lock(){document.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('title')});document.querySelectorAll('.del').forEach(e=>e.remove())}
+function draw(){render();lock();const c=S.vw==='list';$('#vList').checked=c;$('#vCard').checked=!c}
 function fit(){poster.style.zoom=Math.min(1,(innerWidth-32)/1200)}
 addEventListener('resize',fit);fit();
-(async()=>{const d=await dbGet();if(d)S=Object.assign(S,d);S.members=sortMembers(S.members||[]);render();
-  loadLogo().then(ok=>{if(ok){render();persist()}});
-  loadBadge().then(ok=>{if(ok)render()});
-  const ok=await loadSheets(true);
-  if(!ok){await fetchFolderPhotos();render();persist()}})();
+const DATA_URL='view-data.json',LS='tcr-view-vw';
+let cur=null;
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
+const lsSet=v=>{try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}};
+function applySnap(sn){
+  if(!sn||!sn.state)return false;cur=sn;
+  S=Object.assign({rl:{},club:'',title:'',group:'',logo:'',f1:'',f2:'',f3:'',members:[],photos:{}},sn.state);
+  if(sn.vbm)VBM=sn.vbm;
+  S.members=sortMembers(S.members||[]);S.photos=S.photos||{};
+  const ov=lsGet();if(ov&&ov.ts===sn.ts&&(ov.vw==='list'||ov.vw==='card'))S.vw=ov.vw; /* lựa chọn của người xem chỉ giữ tới lần Admin cập nhật kế tiếp */
+  draw();
+  const d=new Date(sn.ts);$('#upd').textContent='Cập nhật: '+d.toLocaleString('vi-VN');
+  return true}
+function pick(vw){if(!cur)return;S.vw=vw;lsSet({ts:cur.ts,vw});draw()}
+$('#vCard').onchange=()=>pick('card');
+$('#vList').onchange=()=>pick('list');
+async function getFile(){try{const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+async function getLocal(){return await dbGetK('view')}
+async function refresh(){
+  const [f,l]=await Promise.all([getFile(),getLocal()]);
+  const best=[f,l].filter(x=>x&&x.state).sort((a,b)=>b.ts-a.ts)[0];
+  if(best&&(!cur||best.ts>cur.ts))applySnap(best);
+  else if(!cur)draw()}
+try{const bc=new BroadcastChannel('tcr-honor');bc.onmessage=e=>{if(e.data&&e.data.type==='update')refresh()}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(refresh,60000);
+refresh();
 </script>
 </body>
 </html>
