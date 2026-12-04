@@ -391,7 +391,16 @@ function splitRes(r){const str=String(r.dist||''),tm=str.match(/\d{1,2}\s*[:h]\s
 /* ---------- TOP theo từng cự ly: xếp hạng thành tích tốt nhất của mỗi người trong cùng cự ly (toàn bộ dữ liệu, mọi năm) ---------- */
 const TOP_MAX=10; /* chỉ hiện huy hiệu cho TOP 1..TOP_MAX — đổi số này nếu muốn nhiều/ít hơn */
 let TOPM=new Map();
-const topKey=(d,r)=>d.rank<=3?d.rank+'|'+nk(splitRes(r).cl):String(d.rank);
+/* Nhóm CỰ LY KHÁC (rank 99): mỗi cự ly (theo mét) là một bảng TOP riêng, không gộp chung cả bảng */
+function otherM(r){const c=String(splitRes(r).cl||'').toUpperCase().replace(/,/g,'.');
+  let m=c.match(/(\d+(?:\.\d+)?)\s*K(?:M)?\b/);if(m)return Math.round(parseFloat(m[1])*1000);
+  m=c.match(/(\d+(?:\.\d+)?)\s*M(?:ET)?\b/);if(m)return Math.round(parseFloat(m[1]));
+  return null}
+const topKey=(d,r)=>{if(d.rank<=3)return d.rank+'|'+nk(splitRes(r).cl);
+  if(d.rank===99){const m=otherM(r);return m!=null?'99|'+m:'99|'+nk(splitRes(r).cl)}
+  return String(d.rank)};
+/* Mọi cự ly từ 100m đến 9.9km (5KM, 1500m và cự ly khác): chỉ lấy TOP 3 */
+const topLimit=(d,r)=>{if(d.rank===7||d.rank===8)return 3;if(d.rank===99){const m=otherM(r);if(m!=null&&m>=100&&m<=9900)return 3}return TOP_MAX};
 function buildTopRank(){
   const best=new Map();
   for(const m of S.members){const mk=nk(m.name);
@@ -406,7 +415,7 @@ const TOPSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5a3600" d
 function topBadge(m,r){
   const d=parseDist(r.dist);if(!isFinite(d.sec))return '';
   const e=(TOPM.get(topKey(d,r))||new Map()).get(nk(m.name));
-  return e&&e.sec===d.sec&&e.rk<=TOP_MAX?`<span class="tp">${TOPSVG}TOP ${e.rk}</span>`:''}
+  return e&&e.sec===d.sec&&e.rk<=topLimit(d,r)?`<span class="tp">${TOPSVG}TOP ${e.rk}</span>`:''}
 const ageH=a=>{const m=String(a||'').trim().match(/^([A-Za-z\u00C0-\u1EF9]+)[\s\-–]*(\d.*)$/);return m?`<span class="ag1">${esc(m[1])}</span><span class="ag2">${esc(m[2])}</span>`:esc(a||'—')};
 function listHTML(vis){
   let h='<div class="lh"><span class="ctr">#</span><span>Vận động viên</span><div class="rg"><span class="ctr">Cự ly</span><span>Thành tích</span><span class="ctr">Pace</span><span>Giải chạy</span></div><span class="ctr">Độ tuổi</span></div>';
@@ -446,7 +455,7 @@ function render(){
    const exp=S.sp?base.flatMap(x=>{const by=new Map();x.rs.forEach(r=>{const q=parseDist(r.dist).rank;if(!by.has(q))by.set(q,[]);by.get(q).push(r)});return [...by.values()].map(rs=>({...x,rs}))}):base;
    const vis=exp
      .map((x,k)=>({...x,k,d:parseDist(x.rs[0].dist)}))
-     .sort((a,b)=>a.d.rank-b.d.rank||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.k-b.k);
+     .sort((a,b)=>a.d.rank-b.d.rank||cmpM(a.d,b.d)||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.k-b.k);
    if(!vis.length){g.innerHTML='<div class="empty">Chưa có thành viên cho lựa chọn năm / nhóm này</div>';return}
    /* Nhóm Ultra · Ironman · Triathlon · FM: có bông lúa 2 bên; số sao tính theo thành tích cao nhất của người đó (xem starsOf) */
    vis.forEach(x=>{x.g1=x.d.rank<=4;x.stars=starsOf(x.d)});
@@ -762,6 +771,8 @@ $('#pdf').onclick=async()=>{toast('Đang tạo PDF độ nét cao…');
 const LG_DEFAULT='Thành viên đã lên bảng vàng VietNam’s Best Marathon';
 const rlbl=r=>((S.rl&&S.rl[r])||RLBL[r]||RLBL[99]);
 const RLBL={1:'ULTRA TRAIL',2:'IRONMAN',3:'TRIATHLON',4:'FULL MARATHON · FM',5:'HALF MARATHON · HM',6:'10KM',7:'5KM',8:'1500M',99:'CỰ LY KHÁC'};
+/* so sánh cự ly (mét) trong nhóm CỰ LY KHÁC: nhỏ trước, lớn sau; các nhóm khác m=undefined -> bằng nhau */
+const cmpM=(x,y)=>x.rank!==99||y.rank!==99?0:(x.m===y.m?0:x.m-y.m);
 function parseDist(str){
   str=String(str||'').trim();
   const tm=str.match(/\d{1,2}\s*[:h]\s*\d{1,2}(?:\s*[:m]\s*\d{1,2})?/i);
@@ -785,7 +796,13 @@ function parseDist(str){
       /* 2 số: HM/FM/Ultra... = giờ:phút. 10KM/5KM = phút:giây, NHƯNG nếu số đầu nhỏ hơn mức bất khả thi (10KM <20, 5KM <10) thì hiểu là giờ:phút (vd 10KM 1:15 = 1h15) */
       const hm=rank<6||(rank===6&&a[0]<20)||(rank===7&&a[0]<10);
       sec=hm?a[0]*3600+a[1]*60:a[0]*60+a[1]}}
-  return{rank,sec,c}
+  /* m: số mét của cự ly (chỉ dùng để xếp CỰ LY KHÁC từ nhỏ -> lớn; cự ly không đọc được xếp cuối) */
+  let m=Infinity;
+  if(rank===99){const raw=(tm?str.slice(0,tm.index):str).toUpperCase().replace(/,/g,'.');
+    let q=raw.match(/(\d+(?:\.\d+)?)\s*K(?:M)?\b/);
+    if(q)m=Math.round(parseFloat(q[1])*1000);
+    else{q=raw.match(/(\d+(?:\.\d+)?)\s*M(?:ET)?\b/);if(q)m=Math.round(parseFloat(q[1]))}}
+  return{rank,sec,c,m}
 }
 /* Một thành viên có thể có nhiều cự ly ở nhiều giải: các dòng cùng tên được gộp lại */
 /* Năm của một thành tích = số năm 20xx trong TÊN GIẢI CHẠY (vd "HaLong Bay Heritage Marathon 2026" -> 2026); giải không ghi năm thì lấy năm theo tên sheet */
@@ -806,11 +823,11 @@ function mergeMembers(list){
 function sortMembers(list){
   const ms=mergeMembers(list);
   const items=ms.map((m,i)=>{
-    const rs=m.results.map(r=>({r,d:parseDist(r.dist)})).sort((a,b)=>a.d.rank-b.d.rank||a.d.sec-b.d.sec);
+    const rs=m.results.map(r=>({r,d:parseDist(r.dist)})).sort((a,b)=>a.d.rank-b.d.rank||cmpM(a.d,b.d)||a.d.sec-b.d.sec);
     m.results=rs.map(x=>x.r);
     m.dist=m.results[0]?m.results[0].dist:'';m.event=m.results[0]?m.results[0].event:'';
     return{m,i,d:rs[0]?rs[0].d:parseDist('')}});
-  return items.sort((a,b)=>a.d.rank-b.d.rank||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.i-b.i).map(x=>x.m)
+  return items.sort((a,b)=>a.d.rank-b.d.rank||cmpM(a.d,b.d)||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.i-b.i).map(x=>x.m)
 }
 
 /* Neon khung ảnh dùng nhiều lớp viền mờ dần (spread, KHÔNG blur) để xuất PNG/PDF không bị vệt trên mọi trình duyệt */
