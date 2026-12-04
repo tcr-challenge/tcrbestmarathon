@@ -506,7 +506,7 @@ function ingest(list){
   S.members=sortMembers(all);return skipped}
 
 /* ---------- Google Sheets (đặt chia sẻ 'Bất kỳ ai có liên kết') ---------- */
-const GS_ID='1YNdX9OvexhPvBX41THCOlyXBFFBs18O8',GS_TABS=['2026','2027'];
+const GS_ID='1bdOPoPZ7HpwjaBJWVtKESHno1uDk6AUu',GS_TABS=['2026','2027'];
 async function gsFetch(id,tab){
   const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
   const t=await r.text();if(!r.ok||/^\s*</.test(t))throw new Error('gs');return t}

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bảng vàng Thượng Cát Runners - TCR (Xem)</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{color-scheme:dark;--gold:#FFD66B;--gold2:#E8A317;--red:#8E0F14;--red2:#5A0508;--cream:#FFF4D6}
 *{box-sizing:border-box}
@@ -663,14 +664,95 @@ const DATA_URL='view-data.json',LS='tcr-view-vw';
 let cur=null;
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
 const lsSet=v=>{try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}};
+/* ---------- Nhập dữ liệu: mỗi sheet/tab = 1 năm; bỏ qua dòng thiếu Cự ly ---------- */
+/* Cột mới: Tên · Cự ly · Thành tích · Giải chạy · Ảnh đại diện (tự nhận theo tiêu đề; file cũ 4 cột vẫn đọc được) */
+function colMap(h){
+  const m={name:0,dist:1,time:-1,event:2,photo:3,pace:-1,age:-1};
+  if(!h)return m;
+  const f=re=>h.findIndex(x=>re.test(nk(x)));
+  const iT=f(/^thanhtich|^kyluc|^time$|^ketqua/);
+  if(iT>=0){
+    const iN=f(/^ten|^name|^hovaten/),iD=f(/^culy|^dist/),iE=f(/^giai/),iP=f(/^anh|^photo|^avatar/),iPc=f(/^pace|^nhiptrung|^toc/),iA=f(/tuoi|^sexage|^age/);
+    return{name:iN>=0?iN:0,dist:iD>=0?iD:1,time:iT,event:iE>=0?iE:3,photo:iP>=0?iP:4,pace:iPc,age:iA}}
+  return m}
+/* Ô giờ của Excel có thể ra số thập phân (vd 0.2069) -> đổi lại thành 4:58 / 1:09:30 */
+function fmtTime(v){
+  if(typeof v==='number'&&isFinite(v)&&v>0){
+    let t=Math.round(v*86400),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;
+    return h+':'+String(m).padStart(2,'0')+(sc?':'+String(sc).padStart(2,'0'):'')}
+  return String(v==null?'':v).trim()}
+/* Pace: ô giờ Excel -> 3:17, tự thêm /km nếu chỉ có số phút:giây */
+function fmtPace(v){if(typeof v==='number'&&isFinite(v)&&v>0&&v<1){const t=Math.round(v*86400);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'/km'}let t=fmtTime(v),z=t.match(/^0:(\d{2}):(\d{2})$/);if(z)t=(+z[1])+':'+z[2];if(/^\d{1,2}:\d{2}$/.test(t))t+='/km';return t}
+function ingestV(list){
+  let all=[],skipped=0;
+  for(const {name:sn,rows} of list){
+    const year=((String(sn).match(/(?:19|20)\d{2}/)||[''])[0]);
+    let start=0,hdr=null;if(rows[0]&&/ten|name/.test(nk(rows[0][0]))){start=1;hdr=rows[0]}
+    const C=colMap(hdr),cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
+    const named=rows.slice(start).filter(r=>String(r[C.name]).trim()),okRows=named.filter(r=>String(cell(r,C.dist)).trim());skipped+=named.length-okRows.length;
+    all=all.concat(okRows.map(r=>{
+      const cl=String(cell(r,C.dist)).trim(),tm=C.time>=0?fmtTime(cell(r,C.time)):'';
+      /* gộp Cự ly + Thành tích thành "FM - 4:57" để bảng vàng hiển thị & xếp hạng như cũ */
+      return{name:String(r[C.name]).trim(),dist:tm?cl+' - '+tm:cl,event:String(cell(r,C.event)).trim(),photo:String(cell(r,C.photo)||'').trim(),pace:fmtPace(cell(r,C.pace)),age:String(cell(r,C.age)||'').trim(),year}}));
+  }
+  return sortMembers(all)}
+
+/* ---------- Google Sheets (đặt chia sẻ 'Bất kỳ ai có liên kết') ---------- */
+const GS_ID='1bdOPoPZ7HpwjaBJWVtKESHno1uDk6AUu',GS_TABS=['2026','2027'];
+async function gsFetch(id,tab){
+  const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
+  const t=await r.text();if(!r.ok||/^\s*</.test(t))throw new Error('gs');return t}
+/* Ảnh & logo: để CÙNG thư mục với index.html (hoặc thư mục con anh/). Cột 'Ảnh đại diện' ghi tên file hoặc link https://...
+   Nếu tên lệch hoa/thường, dấu, đuôi file -> trên GitHub Pages tự dò danh sách file qua GitHub API để ghép đúng. */
+const IMG_DIR='anh-thanh-vien'; /* tên thư mục chứa ảnh thành viên (cùng chỗ với index.html) */
+const IMG_EXT=['jpg','jpeg','png','webp'],encP=p=>p.split('/').map(encodeURIComponent).join('/');
+let ghMap=null;
+async function ghList(){
+  if(ghMap)return ghMap;ghMap={};
+  try{
+    const h=location.hostname;if(!/\.github\.io$/.test(h))return ghMap;
+    const seg=location.pathname.split('/')[1]||'',owner=h.split('.')[0],repo=(seg&&!/\./.test(seg))?seg:h;
+    for(const dir of ['',IMG_DIR]){
+      const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${dir}`);if(!r.ok)continue;
+      for(const f of await r.json())if(f.type==='file'&&/\.(jpe?g|png|webp|svg|gif)$/i.test(f.name))ghMap[nk(f.name)]=ghMap[nk(f.name)]||f.path}
+  }catch(e){}
+  return ghMap}
+async function getImg(u){try{const r=await fetch(u);if(!r.ok)return null;const b=await r.blob();return b.type.startsWith('image/')?b:null}catch(e){return null}}
+
+/* ---------- ƯU TIÊN DỮ LIỆU: 1) Google Sheets (tự động) · 2) Excel Admin đã nạp (trong gói cập nhật) ---------- */
+const photoCache={};let gsMembers=null,gsSig='',gsBusy=false;
+const squareURL=(bl,sz)=>new Promise(res=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{const q=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=Math.min(sz,q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-q)/2,(im.height-q)*.18,q,q,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+async function loadMissingPhotos(){
+  const uniq=new Map();S.members.forEach(m=>{const k=nk(m.photo)||nk(m.name);if(!S.photos[k])uniq.set(k,m)});
+  const jobs=[...uniq.entries()];
+  for(let i=0;i<jobs.length;i+=6){
+    await Promise.all(jobs.slice(i,i+6).map(async([k,m])=>{
+      const b=(m.photo||'').trim();let c=[];
+      if(/^https?:\/\//i.test(b))c=[b];
+      else{const base=b||nk(m.name),names=/\.\w{3,4}$/.test(base)?[base]:IMG_EXT.map(x=>`${base}.${x}`);names.forEach(n=>{c.push(encP(n),IMG_DIR+'/'+encP(n))})}
+      let bl=null;for(const u of c){bl=await getImg(u);if(bl)break}
+      if(!bl){const p=(await ghList())[k];if(p)bl=await getImg(encP(p))}
+      if(bl){const d=await squareURL(bl,640);if(d){S.photos[k]=d;photoCache[k]=d}}}))}}
+async function pullSheets(){
+  const st=(cur&&cur.state)||{},id=st.gsId||GS_ID,tabs=(st.gsTabs&&st.gsTabs.length)?st.gsTabs:GS_TABS,list=[],seen=new Set();
+  for(const tab of tabs){try{const t=await gsFetch(id,tab);if(seen.has(t))continue;seen.add(t);const wb=XLSX.read(t,{type:'string'});list.push({name:tab,rows:XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})})}catch(e){}}
+  return list.length?ingestV(list):null}
+function setUpd(){if(!cur)return;const d=new Date(cur.ts);$('#upd').textContent=(cur.ts?'Cập nhật: '+d.toLocaleString('vi-VN')+' · ':'')+'Nguồn dữ liệu: '+(gsMembers?'Google Sheets':'Excel (Admin)')}
+async function syncSheets(){
+  if(gsBusy||!cur||typeof XLSX==='undefined')return;gsBusy=true;
+  try{const ms=await pullSheets();
+    if(ms&&ms.length){const sig=JSON.stringify(ms);
+      if(sig!==gsSig||!gsMembers){gsSig=sig;gsMembers=ms;S.members=sortMembers(ms.slice());await loadMissingPhotos();draw();setUpd()}}}
+  catch(e){}
+  gsBusy=false}
 function applySnap(sn){
   if(!sn||!sn.state)return false;cur=sn;
   S=Object.assign({rl:{},club:'',title:'',group:'',logo:'',f1:'',f2:'',f3:'',members:[],photos:{}},sn.state);
   if(sn.vbm)VBM=sn.vbm;
-  S.members=sortMembers(S.members||[]);S.photos=S.photos||{};
+  S.photos=Object.assign({},photoCache,S.photos||{});S.members=sortMembers(gsMembers?gsMembers.slice():(S.members||[]));
   const ov=lsGet();if(ov&&ov.ts===sn.ts){if(ov.vw==='list'||ov.vw==='card')S.vw=ov.vw;if(ov.f&&FILT[ov.f]){S.year=FILT[ov.f][0];S.view=FILT[ov.f][1]}} /* lựa chọn của người xem chỉ giữ tới lần Admin cập nhật kế tiếp */
   draw();
-  const d=new Date(sn.ts);$('#upd').textContent='Cập nhật: '+d.toLocaleString('vi-VN');
+  setUpd();
   return true}
 function saveOv(patch){const o=lsGet(),b=o&&o.ts===cur.ts?o:{ts:cur.ts};lsSet({...b,...patch})}
 function pick(vw){if(!cur)return;S.vw=vw;saveOv({vw});draw()}
@@ -684,7 +766,8 @@ async function refresh(){
   const [f,l]=await Promise.all([getFile(),getLocal()]);
   const best=[f,l].filter(x=>x&&x.state).sort((a,b)=>b.ts-a.ts)[0];
   if(best&&(!cur||best.ts>cur.ts))applySnap(best);
-  else if(!cur)draw()}
+  else if(!cur)applySnap({ts:0,state:{}});
+  syncSheets()}
 try{const bc=new BroadcastChannel('tcr-honor');bc.onmessage=e=>{if(e.data&&e.data.type==='update')refresh()}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(refresh,60000);
