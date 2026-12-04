@@ -146,14 +146,23 @@ footer::after{content:"";position:absolute;left:0;right:0;top:-1px;height:78%;z-
 @media(max-width:700px){.bar{position:static}#tsGrid{grid-template-columns:repeat(2,1fr)}}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html .mtog{display:none}
 /* ===== Giao diện di động: chỉ bật khi màn hình ≤700px (class .mob do JS gắn); khi xuất ảnh/PDF tự tắt để ảnh vẫn đúng 1200px ===== */
 @media(max-width:900px){
 .stage{padding:0;display:block;overflow-x:hidden}
-.bar{position:static;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;gap:6px}
-.bar>*{flex:none;white-space:nowrap}
-.bar button,.bar label.btn,.bar select{padding:9px 12px}
+.bar{position:static;padding:8px 10px;gap:6px}
+/* Admin trên điện thoại: thanh công cụ thu gọn thành nút ☰, mở ra là lưới 2 cột nằm gọn trong màn hình (không phải vuốt ngang) */
+.bar.adm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:72vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.bar.adm>*{min-width:0}
+.bar.adm .sep{display:none}
+.bar.adm button,.bar.adm label.btn,.bar.adm select{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:7px 6px;font-size:12.5px;line-height:1.2;text-align:center;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.bar.adm select{display:block;text-align-last:center}
+.bar.adm .mtog{display:flex}
+.bar.adm.shut>*:not(.mtog):not(#pub):not(#save){display:none}
 .vbar{flex-wrap:wrap!important;overflow:visible!important}
-.vbar .sep,.vbar .vt{display:none}.vbar .upd{flex:1 0 100%}.vbar .tick{flex:1;justify-content:center;padding:9px 8px}
+.vbar .sep,.vbar .vt{display:none}
+.vbar .vrow{gap:6px}
+.vbar .vrow .tick{flex:1 1 calc(50% - 6px)!important;min-width:0;justify-content:flex-start;padding:9px 8px;font-size:12.5px}.vbar .upd{flex:1 0 100%}.vbar .tick{flex:1;justify-content:center;padding:9px 8px}
 }
 #poster.mob{width:100%;max-width:100%;padding:18px 12px 0}
 #poster.mob header{flex-direction:column;gap:10px;padding:96px 4px 4px;margin-bottom:10px;text-align:center}
@@ -252,6 +261,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tick:has(input:checked){border-color:#F5C242;background:#6a1218}
 .tick input:focus-visible+.bx{outline:2px solid #fff;outline-offset:2px}
 .upd{font:400 12px 'Be Vietnam Pro',sans-serif;opacity:.7}
+.vbar .vrow{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vbar .vrow .tick{flex:0 0 auto}
+.vbar .fh{flex:1 0 100%;font:400 12px 'Be Vietnam Pro',sans-serif;color:#F5C242;opacity:.9}
+.vbar .fh:empty{display:none}
+.vbar .vinfo{flex:1 0 100%;display:flex;flex-direction:column;gap:3px;margin-top:2px;padding:7px 12px;border-radius:9px;background:#2a0306;border:1px solid #7a3a22;font:500 12.5px/1.45 'Be Vietnam Pro',sans-serif;color:var(--cream)}
+.vbar .vinfo b{color:#F5C242;font-weight:800;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -259,7 +274,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <b class="vt">👁️ Kiểu hiển thị</b>
   <label class="tick"><input type="checkbox" id="vCard"><span class="bx"></span>Dạng thẻ</label>
   <label class="tick"><input type="checkbox" id="vList"><span class="bx"></span>Dạng danh sách</label>
+  <div class="vrow" id="vfil"><b class="vt">🏁 Xem</b>
+    <label class="tick"><input type="checkbox" data-f="all"><span class="bx"></span>Tất cả các giải</label>
+    <label class="tick"><input type="checkbox" data-f="y26"><span class="bx"></span>Tất cả năm 2026</label>
+    <label class="tick"><input type="checkbox" data-f="g1"><span class="bx"></span>Giải từ FM trở lên</label>
+    <label class="tick"><input type="checkbox" data-f="g2"><span class="bx"></span>Giải từ HM trở xuống</label>
+    <span class="fh" id="fhint"></span></div>
   <span class="sep"></span><span id="upd" class="upd"></span>
+  <div class="vinfo" id="vinfo"></div>
 </div>
 <div hidden id="stub"><select id="yr"></select><select id="grp"></select><select id="theme"><option value="a"></option><option value="b"></option><option value="c"></option></select><select id="vw"><option value="card"></option><option value="list"></option></select><input type="checkbox" id="ac"><input type="checkbox" id="nr"><input type="checkbox" id="sp"></div>
 <div class="stage"><div id="poster">
@@ -345,9 +367,9 @@ function listHTML(vis){
     if(newSec)h+=`<div class="rsep"><b spellcheck="false" data-r="${d.rank}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(rlbl(d.rank))}</b></div>`;
     const key=nk(m.photo)||nk(m.name),src=S.photos[key],n=S.nr?ix+1:cnt,sp=rs.map(splitRes);
     const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
-    const yrs=[...new Set(rs.map(r=>r.year).filter(Boolean))];
+    const yrs=[...new Set(rs.map(yearOf).filter(Boolean))];
     const age=(resOf(m).find(r=>r.age)||{}).age||'';
-    const chips=(hasCrown(rs)?`<span class="chip"><img src="${VBM}" alt="">VBM</span>`:'')+yrs.map(y=>`<span class="chip">${esc(y)}</span>`).join('');
+    const chips=(hasCrown(rs)?`<span class="chip"><img src="${VBM}" alt="">VBM</span>`:'');
     h+=`<div class="lr"><button class="del" data-html2canvas-ignore data-i="${i}" title="Xoá">×</button>
       <div class="no">${n}</div>
       <div class="who"><div class="av">${src?`<img src="${src}" alt="">`:esc(ini)}</div><div class="nmx">${stars?`<div class="stars">${STAR.repeat(stars)}</div>`:''}<div class="lnm">${escbr(m.name)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>
@@ -431,6 +453,9 @@ function parseDist(str){
   return{rank,sec,c}
 }
 /* Một thành viên có thể có nhiều cự ly ở nhiều giải: các dòng cùng tên được gộp lại */
+/* Năm của một thành tích = số năm 20xx trong TÊN GIẢI CHẠY (vd "HaLong Bay Heritage Marathon 2026" -> 2026); giải không ghi năm thì lấy năm theo tên sheet */
+const FIXED_YEARS=['2023','2024','2025','2026','2027','2028'];
+function yearOf(r){const m=String((r&&r.event)||'').match(/(?:^|\D)(20\d{2})(?!\d)/);return m?m[1]:((r&&r.year)||'')}
 const resOf=m=>(m.results&&m.results.length)?m.results:[{dist:m.dist||'',event:m.event||'',year:m.year||'',pace:m.pace||'',age:m.age||''}];
 function mergeMembers(list){
   const map=new Map();
@@ -623,10 +648,15 @@ function applyFx(i){
 /* ---------- TRANG XEM: chỉ hiển thị, dữ liệu lấy từ trang Admin ---------- */
 const GROUPS={g1:'NHÓM ULTRA · IRONMAN · FM',g2:'NHÓM HM · 10KM · 5KM · 1500M'};
 const grpOfRes=r=>parseDist(r.dist).rank<=4?'g1':'g2';
-const inView=r=>(!S.year||(r.year||'')===S.year)&&(!S.view||grpOfRes(r)===S.view);
-function refreshYears(){const ys=[...new Set(S.members.flatMap(m=>resOf(m).map(r=>r.year||'')).filter(Boolean))].sort();if(S.year&&!ys.includes(S.year))S.year=''}
+const inView=r=>(!S.year||yearOf(r)===S.year)&&(!S.view||grpOfRes(r)===S.view);
+function refreshYears(){}
+const _r0=render;render=function(){_r0.apply(this,arguments);if(S.members.length&&S.year&&!document.querySelector('#grid .card,#grid .lr'))$('#grid').innerHTML='<div class="empty">Chưa có thành viên nào có giải chạy năm '+esc(S.year)+'</div>'};
 function lock(){document.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('title')});document.querySelectorAll('.del').forEach(e=>e.remove())}
-function draw(){render();lock();const c=S.vw==='list';$('#vList').checked=c;$('#vCard').checked=!c}
+const FILT={all:['',''],y26:['2026',''],g1:['','g1'],g2:['','g2']};
+function fKey(){for(const k in FILT)if((S.year||'')===FILT[k][0]&&(S.view||'')===FILT[k][1])return k;return null}
+function syncF(){const k=fKey();document.querySelectorAll('#vfil input').forEach(i=>{i.checked=(i.dataset.f===k)});
+  $('#fhint').textContent=k||(!S.year&&!S.view)?'':'Admin đang lọc: '+(S.year?'năm '+S.year:'')+(S.year&&S.view?' · ':'')+(S.view?GROUPS[S.view]:'')}
+function draw(){render();lock();const c=S.vw==='list';$('#vList').checked=c;$('#vCard').checked=!c;syncF()}
 function fit(){const m=Math.min(innerWidth,screen.width||9999)<=900;poster.classList.toggle('mob',m);poster.style.zoom=m?1:Math.min(1,(innerWidth-32)/1200)}
 addEventListener('resize',fit);fit();
 const DATA_URL='view-data.json',LS='tcr-view-vw';
@@ -638,11 +668,14 @@ function applySnap(sn){
   S=Object.assign({rl:{},club:'',title:'',group:'',logo:'',f1:'',f2:'',f3:'',members:[],photos:{}},sn.state);
   if(sn.vbm)VBM=sn.vbm;
   S.members=sortMembers(S.members||[]);S.photos=S.photos||{};
-  const ov=lsGet();if(ov&&ov.ts===sn.ts&&(ov.vw==='list'||ov.vw==='card'))S.vw=ov.vw; /* lựa chọn của người xem chỉ giữ tới lần Admin cập nhật kế tiếp */
+  const ov=lsGet();if(ov&&ov.ts===sn.ts){if(ov.vw==='list'||ov.vw==='card')S.vw=ov.vw;if(ov.f&&FILT[ov.f]){S.year=FILT[ov.f][0];S.view=FILT[ov.f][1]}} /* lựa chọn của người xem chỉ giữ tới lần Admin cập nhật kế tiếp */
   draw();
-  const d=new Date(sn.ts);$('#upd').textContent='Cập nhật: '+d.toLocaleString('vi-VN')+' · giao diện v5';
+  const d=new Date(sn.ts);$('#upd').textContent='Cập nhật: '+d.toLocaleString('vi-VN');
   return true}
-function pick(vw){if(!cur)return;S.vw=vw;lsSet({ts:cur.ts,vw});draw()}
+function saveOv(patch){const o=lsGet(),b=o&&o.ts===cur.ts?o:{ts:cur.ts};lsSet({...b,...patch})}
+function pick(vw){if(!cur)return;S.vw=vw;saveOv({vw});draw()}
+function pickF(k){if(!cur)return;S.year=FILT[k][0];S.view=FILT[k][1];saveOv({f:k});draw()}
+document.querySelectorAll('#vfil input').forEach(i=>{i.onchange=()=>pickF(i.dataset.f)});
 $('#vCard').onchange=()=>pick('card');
 $('#vList').onchange=()=>pick('list');
 async function getFile(){try{const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -656,7 +689,33 @@ try{const bc=new BroadcastChannel('tcr-honor');bc.onmessage=e=>{if(e.data&&e.dat
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(refresh,60000);
 refresh();
-if(!cur)$('#upd').textContent='Giao diện v3';
+/* ===== Lịch âm Việt Nam (múi giờ GMT+7) — thuật toán Hồ Ngọc Đức ===== */
+const LUNAR_TZ=7,INT=Math.floor;
+function jdFromDate(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;let jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;if(jd<2299161)jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083;return jd}
+function jdToDate(jd){let a,b,c;if(jd>2299160){a=jd+32044;b=INT((4*a+3)/146097);c=a-INT(b*146097/4)}else{b=0;c=jd+32082}const d=INT((4*c+3)/1461),e=c-INT(1461*d/4),m=INT((5*e+2)/153);return[e-INT((153*m+2)/5)+1,m+3-12*INT(m/10),b*100+d-4800+INT(m/10)]}
+function newMoonDay(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=Math.PI/180;let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;let C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);C1-=0.4068*Math.sin(Mpr*dr)-0;C1+=0.0161*Math.sin(dr*2*Mpr);C1-=0.0004*Math.sin(dr*3*Mpr);C1+=0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mpr));C1+=-0.0074*Math.sin(dr*(M-Mpr))+0.0004*Math.sin(dr*(2*F+M));C1+=-0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mpr));C1+=0.0010*Math.sin(dr*(2*F-Mpr))+0.0005*Math.sin(dr*(2*Mpr+M));const dt=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return INT(Jd1+C1-dt+0.5+LUNAR_TZ/24)}
+function sunLongitude(jdn){const T=(jdn-2451545.5-LUNAR_TZ/24)/36525,T2=T*T,dr=Math.PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);DL+=(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);let L=(L0+DL)*dr;L-=Math.PI*2*INT(L/(Math.PI*2));return INT(L/Math.PI*6)}
+function lunarMonth11(yy){const off=jdFromDate(31,12,yy)-2415021,k=INT(off/29.530588853);let nm=newMoonDay(k);if(sunLongitude(nm)>=9)nm=newMoonDay(k-1);return nm}
+function leapMonthOffset(a11){const k=INT((a11-2415021.076998695)/29.530588853+0.5);let last=0,i=1,arc=sunLongitude(newMoonDay(k+i));do{last=arc;i++;arc=sunLongitude(newMoonDay(k+i))}while(arc!==last&&i<14);return i-1}
+function solarToLunar(dd,mm,yy){const dayNumber=jdFromDate(dd,mm,yy),k=INT((dayNumber-2415021.076998695)/29.530588853);let monthStart=newMoonDay(k+1);if(monthStart>dayNumber)monthStart=newMoonDay(k);let a11=lunarMonth11(yy),b11=a11,ly;if(a11>=monthStart){ly=yy;a11=lunarMonth11(yy-1)}else{ly=yy+1;b11=lunarMonth11(yy+1)}const ld=dayNumber-monthStart+1,diff=INT((monthStart-a11)/29);let leap=0,lm=diff+11;if(b11-a11>365){const lo=leapMonthOffset(a11);if(diff>=lo){lm=diff+10;if(diff===lo)leap=1}}if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return[ld,lm,ly,leap]}
+function lunarToSolar(ld,lm,ly,leap){let a11,b11;if(lm<11){a11=lunarMonth11(ly-1);b11=lunarMonth11(ly)}else{a11=lunarMonth11(ly);b11=lunarMonth11(ly+1)}const k=INT(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;if(b11-a11>365){const lo=leapMonthOffset(a11);let leapM=lo-2;if(leapM<0)leapM+=12;if(leap!==0&&lm!==leapM)return[0,0,0];else if(leap!==0||off>=lo)off+=1}return jdToDate(newMoonDay(k+off)+ld-1)}
+const CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'],CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const canChi=y=>CAN[(y+6)%10]+' '+CHI[(y+8)%12];
+
+/* ---------- Đồng hồ · ngày dương + âm lịch · đếm ngược Tết (giờ Việt Nam GMT+7) ---------- */
+const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],p2=n=>String(n).padStart(2,'0'),VN=7*3600e3;
+let _tc=null;
+function nextTet(nowVN){const key=nowVN.getUTCFullYear()+'-'+nowVN.getUTCMonth()+'-'+nowVN.getUTCDate();if(_tc&&_tc.key===key)return _tc;const y=nowVN.getUTCFullYear();let[d,m,yy]=lunarToSolar(1,1,y,0),t=Date.UTC(yy,m-1,d)-VN;if(Date.now()>=t){[d,m,yy]=lunarToSolar(1,1,y+1,0);t=Date.UTC(yy,m-1,d)-VN}
+  const[ld,lm,ly,lp]=solarToLunar(nowVN.getUTCDate(),nowVN.getUTCMonth()+1,y);
+  return _tc={key,t,d,m,y:yy,wd:WD[new Date(Date.UTC(yy,m-1,d)).getUTCDay()],ld,lm,ly,lp}}
+function tickInfo(){
+  const n=new Date(Date.now()+VN),Y=n.getUTCFullYear(),M=n.getUTCMonth()+1,D=n.getUTCDate(),T=nextTet(n);
+  const ms=Math.max(0,T.t-Date.now()),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4),ss=Math.floor(ms%6e4/1e3);
+  const greet=(T.lm===1&&T.ld<=3)?' · 🎉 Chúc mừng năm mới '+canChi(T.ly)+'!':'';
+  $('#vinfo').innerHTML=
+   '<div>🕒 <b>'+p2(n.getUTCHours())+':'+p2(n.getUTCMinutes())+':'+p2(n.getUTCSeconds())+'</b> · '+WD[n.getUTCDay()]+', <b>'+p2(D)+'/'+p2(M)+'/'+Y+'</b> · 🌙 Âm lịch: <b>'+p2(T.ld)+'/'+p2(T.lm)+(T.lp?' (nhuận)':'')+'</b> năm '+canChi(T.ly)+greet+'</div>'+
+   '<div>🧧 Đếm ngược đến Tết <b>'+canChi(T.y)+' '+T.y+'</b> (Mùng 1: '+T.wd+', '+p2(T.d)+'/'+p2(T.m)+'/'+T.y+'): <b>'+dd+'</b> ngày <b>'+p2(hh)+'</b> giờ <b>'+p2(mi)+'</b> phút <b>'+p2(ss)+'</b> giây</div>'}
+tickInfo();setInterval(tickInfo,1000);
 </script>
 </body>
 </html>
