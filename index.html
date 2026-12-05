@@ -268,23 +268,107 @@ html .mtog{display:none}
 .vbar .fh:empty{display:none}
 .vbar .vinfo{flex:1 0 100%;display:flex;flex-direction:column;gap:3px;margin-top:2px;padding:7px 12px;border-radius:9px;background:#2a0306;border:1px solid #7a3a22;font:500 12.5px/1.45 'Be Vietnam Pro',sans-serif;color:var(--cream)}
 .vbar .vinfo b{color:#F5C242;font-weight:800;font-variant-numeric:tabular-nums}
+/* ===== Thanh tab / tìm kiếm / LIVE (kiểu giống trang bảng vàng) ===== */
+#ctabs{max-width:1200px;margin:12px auto 0;padding:10px;background:#f4f5f9;border-radius:20px;display:flex;flex-direction:column;gap:10px;color:#1b2230;position:relative}
+#ctabs:empty{display:none}
+#ctabs .tb{display:flex;align-items:center;gap:10px;background:#dfe2e6;border-radius:18px;padding:8px 10px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+#ctabs .tbs{flex:1;min-width:0;display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none}
+#ctabs .tbs::-webkit-scrollbar{display:none}
+#ctabs .tbs button{position:relative;flex:none;border:0;background:transparent;cursor:pointer;padding:0 6px;transform:skewX(-14deg);font:inherit}
+#ctabs .tbs button span{display:block;transform:skewX(14deg);padding:13px 22px;font:800 15px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.5px;color:#5b6068;text-transform:uppercase;white-space:nowrap}
+#ctabs .tbs button:not(.on):not(:last-child)::after{content:'';position:absolute;right:0;top:12%;bottom:12%;width:1px;background:#b9bec5}
+#ctabs .tbs button:hover:not(.on) span{color:#1b2230}
+#ctabs .tbs button.on{background:linear-gradient(90deg,#FFD600,#FF9F00);box-shadow:0 4px 10px rgba(255,160,0,.45);border-radius:2px}
+#ctabs .tbs button.on span{color:#2b1d00}
+#ctabs .sb{flex:0 0 280px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:0 14px;height:46px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#ctabs .sb svg{width:18px;height:18px;flex:none;stroke:#8a909a}
+#ctabs .sb input{border:0;outline:0;background:transparent;width:100%;font:600 14px 'Be Vietnam Pro',sans-serif;color:#1b2230;letter-spacing:.5px;text-transform:none}
+#ctabs .sb input::placeholder{color:#9aa0aa;text-transform:uppercase}
+#ctabs #rf{flex:none;width:46px;height:46px;border-radius:12px;border:0;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+#ctabs #rf svg{width:20px;height:20px;stroke:#444}
+#ctabs #rf.spin svg{animation:rfs .8s linear infinite}
+#ctabs .ys{flex:none;position:relative}
+#ctabs .ys>button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:150px;height:46px;padding:0 16px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);cursor:pointer;font:800 14px 'Be Vietnam Pro',sans-serif;letter-spacing:.4px;color:#1b2230;text-transform:uppercase}
+#ctabs .ys>button:hover{background:#f7f8fb}
+#ctabs .ys>button svg{width:16px;height:16px;flex:none;stroke:#6b7280;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#ctabs .ys.open>button{box-shadow:0 0 0 2px #FFB400,0 1px 3px rgba(0,0,0,.12)}
+#ctabs .ys.open>button svg{transform:rotate(180deg)}
+#ctabs #yrL{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:40;min-width:100%;width:max-content;max-height:min(60vh,360px);overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #d5d9e0;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+#ctabs .ys.open #yrL{display:block}
+#ctabs #yrL li{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 14px;border-radius:9px;cursor:pointer;font:800 14px 'Be Vietnam Pro',sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#5b6068;white-space:nowrap}
+#ctabs #yrL li b{background:#e8ecf2;color:#4b5563;font:700 12px/1 'Be Vietnam Pro',sans-serif;padding:4px 7px;border-radius:6px}
+#ctabs #yrL li:hover:not(.on){background:#f1f3f7;color:#1b2230}
+#ctabs #yrL li.on{background:linear-gradient(90deg,#FFD600,#FF9F00);color:#2b1d00;box-shadow:0 3px 8px rgba(255,160,0,.4)}
+#ctabs #yrL li.on b{background:rgba(255,255,255,.45);color:#2b1d00}
+@media(max-width:700px){#ctabs .ys>button{min-width:130px;padding:0 14px}}
+@keyframes rfs{to{transform:rotate(360deg)}}
+#ctabs .lv{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:8px 10px;position:relative}
+#ctabs .lv[hidden]{display:none}
+#ctabs .lvb{flex:none;display:inline-flex;align-items:center;gap:7px;background:#e11d2e;color:#fff;font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.6px;padding:8px 14px;border-radius:9px}
+#ctabs .lvb i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35);animation:lvp 1.2s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.35}}
+#ctabs .lvm{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+#ctabs .lvt{display:inline-flex;gap:0;animation:lvs 40s linear infinite;will-change:transform}
+#ctabs .lvm:hover .lvt{animation-play-state:paused}
+@keyframes lvs{to{transform:translateX(-50%)}}
+#ctabs .lvt{align-items:center}
+#ctabs .li{display:inline-flex;align-items:center;gap:6px;height:20px;font:400 13px/20px Inter,'Be Vietnam Pro',system-ui,sans-serif;color:#4b5563;white-space:nowrap;cursor:default}
+#ctabs .li>*{font-size:13px;line-height:20px;flex:none}
+#ctabs .li .lvmd{width:17px;height:19px;display:block;margin-right:2px}
+#ctabs .li .lvnm{font-weight:700;color:#111827}
+#ctabs .li .lvpr{font-weight:400;color:#4b5563}
+#ctabs .li .lvev{font-weight:500;color:#374151}
+#ctabs .li .lvrs{font-weight:700;color:#12803f}
+#ctabs .li .lvago{font-weight:400;color:#6b7280}
+#ctabs .li .lvsep{width:4px;height:4px;border-radius:50%;background:#F5B800;margin:0 16px 0 10px}
+#ctabs .li:hover .lvnm{text-decoration:underline}
+#ctabs .li:hover .lvpr{color:#2563eb;text-decoration:underline}
+#ctabs #lvPanel .li{display:flex;flex-wrap:wrap;height:auto;white-space:normal;padding:10px 0;border-bottom:1px solid #eceef2}
+#ctabs #lvPanel .li:last-child{border:0}
+#ctabs #lvPanel .li .lvsep{display:none}
+#ctabs .lva{flex:none;border:1px solid #d5d9e0;background:#fff;border-radius:10px;padding:8px 14px;font:700 13px 'Be Vietnam Pro',sans-serif;color:#1b2230;cursor:pointer}
+#ctabs .lva:hover{background:#f1f3f7}
+#ctabs #lvPanel{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(560px,92vw);max-height:60vh;overflow:auto;background:#fff;border:1px solid #d5d9e0;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:6px 14px}
+#ctabs #lvPanel.on{display:block}
+#ctabs .cr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px}
+#ctabs .cr:empty{display:none}
+#ctabs .cr .lb{font:700 12px 'Be Vietnam Pro',sans-serif;letter-spacing:1px;color:#5b6068;margin-right:6px}
+#ctabs .cr button{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe3ea;background:#fff;border-radius:10px;padding:8px 14px;font:700 14px 'Be Vietnam Pro',sans-serif;color:#1b2230;cursor:pointer}
+#ctabs .cr button b{background:#e8ecf2;color:#4b5563;font:700 12px/1 'Be Vietnam Pro',sans-serif;padding:4px 7px;border-radius:6px}
+#ctabs .cr button:hover{border-color:#b9c0cc}
+#ctabs .cr button.on{background:#1b2a41;border-color:#1b2a41;color:#fff}
+#ctabs .cr button.on b{background:rgba(255,255,255,.2);color:#fff}
+@media(max-width:700px){#ctabs{margin:8px 8px 0;padding:8px;border-radius:16px}#ctabs .tb{flex-wrap:wrap}#ctabs .tbs{flex:1 0 100%}#ctabs .tbs button span{padding:11px 14px;font-size:13px}#ctabs .sb{flex:1 1 0}#ctabs .li{font-size:13px}#ctabs .lva{display:none}}
+
+/* ===== Hàng "Kiểu hiển thị" trong khung tab + đồng hồ giữa khung tab và bảng vàng ===== */
+#ctabs .vm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px}
+#ctabs .vm .lb{font:700 12px 'Be Vietnam Pro',sans-serif;letter-spacing:1px;color:#5b6068;margin-right:6px}
+#ctabs .vm .tick{background:#fff;border:1px solid #dfe3ea;color:#1b2230;font:700 14px 'Be Vietnam Pro',sans-serif;padding:8px 14px;border-radius:10px}
+#ctabs .vm .tick:hover{background:#f1f3f7;border-color:#b9c0cc}
+#ctabs .vm .tick .bx{background:#fff;border-color:#9aa0aa}
+#ctabs .vm .tick input:checked+.bx{border-color:#E9C46A}
+#ctabs .vm .tick:has(input:checked){background:#1b2a41;border-color:#1b2a41;color:#fff}
+#ctabs .vm .upd{margin-left:auto;font:500 12.5px 'Be Vietnam Pro',sans-serif;color:#6b7280;opacity:1}
+#vinfo{max-width:1200px;margin:14px auto 0;padding:0 10px;text-align:center;font:500 14px/1.75 'Be Vietnam Pro',sans-serif;color:var(--cream)}
+#vinfo b{color:#F5C242;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#ctabs .vm .tick{flex:1 1 auto;justify-content:center;padding:9px 8px;font-size:12.5px}#ctabs .vm .lb{flex:1 0 100%}#ctabs .vm .upd{margin-left:0;flex:1 0 100%;text-align:center}#vinfo{margin:10px 8px 0;font-size:12.5px}}
 </style>
 </head>
 <body>
-<div class="bar vbar">
-  <b class="vt">👁️ Kiểu hiển thị</b>
-  <label class="tick"><input type="checkbox" id="vCard"><span class="bx"></span>Dạng thẻ</label>
-  <label class="tick"><input type="checkbox" id="vList"><span class="bx"></span>Dạng danh sách</label>
-  <div class="vrow" id="vfil"><b class="vt">🏁 Xem</b>
-    <label class="tick"><input type="checkbox" data-f="all"><span class="bx"></span>Tất cả các giải</label>
-    <label class="tick"><input type="checkbox" data-f="y26"><span class="bx"></span>Tất cả năm 2026</label>
-    <label class="tick"><input type="checkbox" data-f="g1"><span class="bx"></span>Giải từ FM trở lên</label>
-    <label class="tick"><input type="checkbox" data-f="g2"><span class="bx"></span>Giải từ HM trở xuống</label>
-    <span class="fh" id="fhint"></span></div>
-  <span class="sep"></span><span id="upd" class="upd"></span>
-  <div class="vinfo" id="vinfo"></div>
+<div id="ctabs">
+  <div class="tb"><div class="tbs" id="tabsP"></div>
+    <div class="ys" id="ys"><button type="button" id="yrB" aria-haspopup="listbox" aria-expanded="false" title="Lọc theo năm của giải chạy"><span id="yrT">Tất cả năm</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="yrL" role="listbox"></ul></div>
+    <label class="sb"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Search athlete..." autocomplete="off" spellcheck="false"></label>
+    <button id="rf" type="button" title="Tải lại dữ liệu mới nhất"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+  <div class="lv" id="live"><span class="lvb"><i></i>LIVE</span><div class="lvm"><div class="lvt" id="lvt"></div></div><button class="lva" id="lvAll" type="button">Xem tất cả ›</button><div id="lvPanel"></div></div>
+  <div class="vm"><span class="lb">KIỂU HIỂN THỊ</span>
+    <label class="tick"><input type="checkbox" id="vCard"><span class="bx"></span>Dạng thẻ</label>
+    <label class="tick"><input type="checkbox" id="vList"><span class="bx"></span>Dạng danh sách</label>
+    <label class="tick" title="Bật: mỗi người chỉ 1 thẻ / 1 dòng, gộp mọi cự ly của họ vào chung. Tắt: mỗi cự ly 1 bảng riêng"><input type="checkbox" id="vMg"><span class="bx"></span>Gộp cự ly</label>
+    <span id="upd" class="upd"></span></div>
 </div>
-<div hidden id="stub"><select id="yr"></select><select id="grp"></select><select id="theme"><option value="a"></option><option value="b"></option><option value="c"></option></select><select id="vw"><option value="card"></option><option value="list"></option></select><input type="checkbox" id="ac"><input type="checkbox" id="nr"><input type="checkbox" id="sp"></div>
+<div id="vinfo"></div>
+<div hidden id="stub"><select id="yr"></select><select id="grp"></select><select id="theme"><option value="a"></option><option value="b"></option><option value="c"></option></select><select id="vw"><option value="card"></option><option value="list"></option></select><input type="checkbox" id="ac"><input type="checkbox" id="nr"><input type="checkbox" id="sp"><input type="checkbox" id="mg"></div>
 <div class="stage"><div id="poster">
     <div class="bg" id="bg"></div>
   <div class="topdeco" id="topdeco"></div>
@@ -348,9 +432,7 @@ function otherM(r){const c=String(splitRes(r).cl||'').toUpperCase().replace(/,/g
   let m=c.match(/(\d+(?:\.\d+)?)\s*K(?:M)?\b/);if(m)return Math.round(parseFloat(m[1])*1000);
   m=c.match(/(\d+(?:\.\d+)?)\s*M(?:ET)?\b/);if(m)return Math.round(parseFloat(m[1]));
   return null}
-const topKey=(d,r)=>{if(d.rank<=3)return d.rank+'|'+nk(splitRes(r).cl);
-  if(d.rank===99){const m=otherM(r);return m!=null?'99|'+m:'99|'+nk(splitRes(r).cl)}
-  return String(d.rank)};
+const topKey=(d,r)=>classify(r).c; /* mỗi cự ly một bảng TOP riêng */
 /* Mọi cự ly từ 100m đến 9.9km (5KM, 1500m và cự ly khác): chỉ lấy TOP 3 */
 const topLimit=(d,r)=>{if(d.rank===7||d.rank===8)return 3;if(d.rank===99){const m=otherM(r);if(m!=null&&m>=100&&m<=9900)return 3}return TOP_MAX};
 function buildTopRank(){
@@ -372,9 +454,9 @@ const ageH=a=>{const m=String(a||'').trim().match(/^([A-Za-z\u00C0-\u1EF9]+)[\s\
 function listHTML(vis){
   let h='<div class="lh"><span class="ctr">#</span><span>Vận động viên</span><div class="rg"><span class="ctr">Cự ly</span><span>Thành tích</span><span class="ctr">Pace</span><span>Giải chạy</span></div><span class="ctr">Độ tuổi</span></div>';
   let cnt=0;
-  vis.forEach(({m,i,rs,stars,d},ix)=>{
-    const newSec=!ix||vis[ix-1].d.rank!==d.rank;if(newSec)cnt=0;cnt++;
-    if(newSec)h+=`<div class="rsep"><b spellcheck="false" data-r="${d.rank}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(rlbl(d.rank))}</b></div>`;
+  vis.forEach(({m,i,rs,stars,d,sec},ix)=>{
+    const newSec=!ix||vis[ix-1].sec!==sec;if(newSec)cnt=0;cnt++;
+    if(newSec)h+=`<div class="rsep"><b contenteditable="true" spellcheck="false" data-r="${esc(sec)}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(secLbl(sec))}</b></div>`;
     const key=nk(m.photo)||nk(m.name),src=S.photos[key],n=S.nr?ix+1:cnt,sp=rs.map(splitRes);
     const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
     const yrs=[...new Set(rs.map(yearOf).filter(Boolean))];
@@ -399,22 +481,26 @@ function render(){
   $('#foot').style.backgroundImage=`url(${S.footBg||DEFAULT_FOOT})`;
   buildDeco();
   const lb=$('#logoBox');lb.classList.toggle('has',!!S.logo);lb.innerHTML=S.logo?`<img src="${S.logo}" alt="logo">`:'+ Chọn logo';
-  const g=$('#grid'),lg=$('#legend');lg.innerHTML='';g.classList.toggle('list',S.vw==='list');g.classList.toggle('nort',!!S.nr);$('#nr').checked=!!S.nr;$('#sp').checked=!!S.sp;$('#vw').value=S.vw||'card';
-  if(!S.members.length){g.innerHTML='<div class="empty">Chưa có dữ liệu — hãy bấm “🔄 Cập nhật trang Xem” trên trang Admin</div>';return}
-  refreshYears();buildTopRank();
-   const base=S.members.map((m,i)=>({m,i,rs:resOf(m).filter(inView)})).filter(x=>x.rs.length);
+  const g=$('#grid'),lg=$('#legend');lg.innerHTML='';g.classList.toggle('list',S.vw==='list');g.classList.toggle('nort',!!S.nr);$('#nr').checked=!!S.nr;$('#mg').checked=!!S.mg;$('#vw').value=S.vw||'card';
+  if(!S.members.length){g.innerHTML='<div class="empty">Chưa có dữ liệu — hệ thống ưu tiên Google Sheets; nếu không tải được hãy bấm “Nạp Excel” (sheet ThanhVien)<br><small>Cột: Tên · Cự ly · Thành tích · Pace · Giải chạy · Độ tuổi · Ảnh đại diện — 1 người chạy nhiều giải: mỗi giải 1 dòng, cùng tên sẽ tự gộp</small></div>';return}
+  refreshYears();buildTabs();buildTopRank();
+   const base=S.members.map((m,i)=>({m,i,rs:resOf(m).filter(inView)})).filter(x=>x.rs.length&&(!SQ||nk(x.m.name).includes(SQ)));
    /* Xếp riêng từng cự ly: 1 người chạy FM + HM sẽ có 1 dòng ở mục FM và 1 dòng ở mục HM; mỗi mục xếp theo thành tích của chính cự ly đó */
-   const exp=S.sp?base.flatMap(x=>{const by=new Map();x.rs.forEach(r=>{const q=parseDist(r.dist).rank;if(!by.has(q))by.set(q,[]);by.get(q).push(r)});return [...by.values()].map(rs=>({...x,rs}))}):base;
+   /* Mỗi cự ly là một bảng riêng: người chạy nhiều cự ly sẽ có mặt ở từng bảng tương ứng */
+   const exp=S.mg
+     /* Gộp: mỗi thành viên 1 thẻ, mọi cự ly (đã qua bộ lọc) nằm chung dưới ảnh; thẻ đứng ở bảng của cự ly ưu tiên cao nhất của họ */
+     ?base.map(x=>{const rs=[...x.rs].sort((a,b)=>secIdx(classify(a).c)-secIdx(classify(b).c)||parseDist(a.dist).sec-parseDist(b.dist).sec);return{...x,rs,sec:classify(rs[0]).c}})
+     :base.flatMap(x=>{const by=new Map();x.rs.forEach(r=>{const q=classify(r).c;if(!by.has(q))by.set(q,[]);by.get(q).push(r)});return [...by.entries()].map(([sec,rs])=>({...x,rs,sec}))});
    const vis=exp
      .map((x,k)=>({...x,k,d:parseDist(x.rs[0].dist)}))
-     .sort((a,b)=>a.d.rank-b.d.rank||cmpM(a.d,b.d)||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.k-b.k);
-   if(!vis.length){g.innerHTML='<div class="empty">Chưa có thành viên cho lựa chọn năm / nhóm này</div>';return}
+     .sort((a,b)=>secIdx(a.sec)-secIdx(b.sec)||(a.sec<b.sec?-1:a.sec>b.sec?1:0)||(a.d.sec===b.d.sec?0:a.d.sec-b.d.sec)||a.k-b.k);
+   if(!vis.length){g.innerHTML='<div class="empty">'+(SQ?'Không tìm thấy vận động viên phù hợp':'Chưa có thành viên cho lựa chọn năm / nhóm này')+'</div>';return}
    /* Nhóm Ultra · Ironman · Triathlon · FM: có bông lúa 2 bên; số sao tính theo thành tích cao nhất của người đó (xem starsOf) */
-   vis.forEach(x=>{x.g1=x.d.rank<=4;x.stars=starsOf(x.d)});
-   g.innerHTML=S.vw==='list'?listHTML(vis):vis.map(({m,i,rs,g1,stars,d},ix)=>{
+   vis.forEach(x=>{x.g1=grpOfRes(x.rs[0])==='g1';x.stars=starsOf(x.d)});
+   g.innerHTML=S.vw==='list'?listHTML(vis):vis.map(({m,i,rs,g1,stars,d,sec},ix)=>{
      /* tiêu đề giữa đường line = tên cự ly; đổi chữ ở RLBL */
      /* đường line phân tách khi đổi cự ly (Ultra · Ironman · Triathlon · FM · HM · 10KM · 5KM · 1500m) */
-     const dv=(!ix||vis[ix-1].d.rank!==d.rank)?`<div class="rsep"><b spellcheck="false" data-r="${d.rank}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(rlbl(d.rank))}</b></div>`:'';
+     const dv=(!ix||vis[ix-1].sec!==sec)?`<div class="rsep"><b contenteditable="true" spellcheck="false" data-r="${esc(sec)}" title="Bấm để sửa tiêu đề (xoá trống = về mặc định)">${esc(secLbl(sec))}</b></div>`:'';
      const star=isStar({results:rs}),other=g1,nstar=stars||0;
      const key=nk(m.photo)||nk(m.name),src=S.photos[key],vb=hasCrown(rs)?`<img class="vbm" src="${VBM}" alt="">`:'';
      const ini=(m.name||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
@@ -422,7 +508,7 @@ function render(){
        <div class="pw">${src?`<div class="ph${star?' star':''}"><img src="${src}" alt=""></div>`:`<div class="ph no${star?' star':''}">${esc(ini)}</div>`}${other?RICE:''}${vb}${nstar?`<div class="stars">${STAR.repeat(nstar)}</div>`:''}</div>
       <div class="nm">${escbr(m.name)}</div>${rs.map((r,j)=>`<div class="ds${j?' n2':''}">${escbr(r.dist)}${topBadge(m,r)}</div><div class="ev">${escbr(r.event)}</div>`).join('')}</div>`}).join('');
    /* chú thích dưới khung: hiện khi có thành viên được gắn logo VBM */
-   if(vis.some(x=>hasCrown(x.rs)))lg.innerHTML=`<img class="lgi" src="${VBM}" alt=""><span id="lgt" spellcheck="false" title="Bấm để sửa chú thích">${esc(S.lg||LG_DEFAULT)}</span>`;
+   if(vis.some(x=>hasCrown(x.rs)))lg.innerHTML=`<img class="lgi" src="${VBM}" alt=""><span id="lgt" contenteditable="true" spellcheck="false" title="Bấm để sửa chú thích">${esc(S.lg||LG_DEFAULT)}</span>`;
 }
 $('#legend').addEventListener('input',e=>{const t=e.target.closest('#lgt');if(!t)return;const v=t.textContent.replace(/\s+/g,' ').trim();if(v)S.lg=v;else delete S.lg;persist()});
 $('#legend').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#lgt')){e.preventDefault();e.target.blur()}});
@@ -473,14 +559,16 @@ function parseDist(str){
 /* Một thành viên có thể có nhiều cự ly ở nhiều giải: các dòng cùng tên được gộp lại */
 /* Năm của một thành tích = số năm 20xx trong TÊN GIẢI CHẠY (vd "HaLong Bay Heritage Marathon 2026" -> 2026); giải không ghi năm thì lấy năm theo tên sheet */
 const FIXED_YEARS=['2023','2024','2025','2026','2027','2028'];
-function yearOf(r){const m=String((r&&r.event)||'').match(/(?:^|\D)(20\d{2})(?!\d)/);return m?m[1]:((r&&r.year)||'')}
-const resOf=m=>(m.results&&m.results.length)?m.results:[{dist:m.dist||'',event:m.event||'',year:m.year||'',pace:m.pace||'',age:m.age||''}];
+function yearOf(r){const m=String((r&&r.event)||'').match(/(?:^|\D)(20\d{2})(?!\d)/);return m?m[1]:((r&&r.date&&r.date.slice(0,4))||(r&&r.year)||'')}
+const resOf=m=>(m.results&&m.results.length)?m.results:[{dist:m.dist||'',event:m.event||'',year:m.year||'',pace:m.pace||'',age:m.age||'',live:!!m.live,date:m.date||''}];
 function mergeMembers(list){
   const map=new Map();
   for(const m of list){const k=nk(m.name);if(!k)continue;
     let t=map.get(k);if(!t){t={name:m.name,photo:m.photo||'',results:[]};map.set(k,t)}
     if(!t.photo&&m.photo)t.photo=m.photo;
-    for(const r of resOf(m))if(!t.results.some(x=>nk(x.dist)===nk(r.dist)&&nk(x.event)===nk(r.event)&&(x.year||'')===(r.year||'')))t.results.push({dist:r.dist||'',event:r.event||'',year:r.year||'',pace:r.pace||'',age:r.age||''})}
+    for(const r of resOf(m)){const ex=t.results.find(x=>nk(x.dist)===nk(r.dist)&&nk(x.event)===nk(r.event)&&(x.year||'')===(r.year||''));
+      if(!ex)t.results.push({dist:r.dist||'',event:r.event||'',year:r.year||'',pace:r.pace||'',age:r.age||'',live:!!r.live,date:r.date||''});
+      else{if(r.live)ex.live=true;if(r.date&&!ex.date)ex.date=r.date}}}
   return [...map.values()]
 }
 /* Sắp xếp: thành tích cao nhất lên đầu, không phân biệt giải chạy.
@@ -664,17 +752,101 @@ function applyFx(i){
   poster.style.setProperty('--g',fxGrad(f));poster.style.setProperty('--f1',fxFilter(f,1));poster.style.setProperty('--f2',fxFilter(f,.6));
 }
 /* ---------- TRANG XEM: chỉ hiển thị, dữ liệu lấy từ trang Admin ---------- */
-const GROUPS={g1:'NHÓM ULTRA · IRONMAN · FM',g2:'NHÓM HM · 10KM · 5KM · 1500M'};
-const grpOfRes=r=>parseDist(r.dist).rank<=4?'g1':'g2';
-const inView=r=>(!S.year||yearOf(r)===S.year)&&(!S.view||grpOfRes(r)===S.view);
-function refreshYears(){}
-const _r0=render;render=function(){_r0.apply(this,arguments);if(S.members.length&&S.year&&!document.querySelector('#grid .card,#grid .lr'))$('#grid').innerHTML='<div class="empty">Chưa có thành viên nào có giải chạy năm '+esc(S.year)+'</div>'};
+const GROUPS={g1:'NHÓM ULTRA TRAIL · IRONMAN · FM',g2:'NHÓM HM · CỰ LY KHÁC'};
+const grpOfRes=r=>/^(Ultra|Trail|Ironman|Half Ironman|FM$)/.test(classify(r).c)?'g1':'g2';
+const inView=r=>(!S.year||yearOf(r)===S.year)&&(!S.view||grpOfRes(r)===S.view)&&tabOK(r);
+/* ===== Cập nhật theo trang Admin: phân loại cự ly · tab · tìm kiếm · LIVE ===== */
+let SQ='';
+const secIdx=c=>{const i=CHILD_ORDER.indexOf(c);return i<0?999:i};
+const SEC_LBL={'FM':'FULL MARATHON · FM','HM':'HALF MARATHON · HM'};
+const secLbl=c=>(S.rl&&S.rl[c])||SEC_LBL[c]||String(c).toUpperCase().replace(/^(ULTRA (?:TRAIL|ROAD) \d+)$/,'$1KM');
+const GROUP_TABS=[['','TẤT CẢ'],['g1','ULTRA TRAIL - IRONMAN - FM'],['g2','HM - CỰ LY KHÁC']];
+const CHILD_ORDER=['Ultra Trail 100 miles','Ultra Trail 100','Ultra Trail 70','Ultra Trail 50','Trail 30KM','Trail 21KM','Trail 15KM','Trail 10KM',
+  'Ultra Road 100 miles','Ultra Road 100','Ultra Road 80','Ultra Road 50','Ironman 140.6','Half Ironman 70.3','FM','HM','10KM','9.2KM','5KM','3KM','1500m'];
+function classify(r){
+  const cl=String(splitRes(r).cl||'').toUpperCase().replace(/,/g,'.').replace(/\s+/g,' ').trim(),d=parseDist(r.dist);
+  const mk=cl.match(/(\d+(?:\.\d+)?)\s*K(?:M)?\b/),mi=/MILE/.test(cl),km=mk?parseFloat(mk[1]):0;
+  const ul=t=>t+(mi?' 100 miles':' '+Math.round(km));
+  if(/70\.3|HALF\s*IRON/.test(cl))return{c:'Half Ironman 70.3'};
+  if(/140\.6|IRON/.test(cl))return{c:'Ironman 140.6'};
+  if(/TRIATHLON|\bTRI\b/.test(cl))return{c:km>=200?'Ironman 140.6':'Half Ironman 70.3'};
+  if(/TRAIL/.test(cl)){if(mi||km>=50)return{c:ul('Ultra Trail')};return{c:'Trail '+(km||'')+'KM'}}
+  if(d.rank===1)return{c:ul('Ultra Road')};
+  if(d.rank===4)return{c:'FM'};if(d.rank===5)return{c:'HM'};if(d.rank===6)return{c:'10KM'};
+  if(d.rank===7)return{c:'5KM'};if(d.rank===8)return{c:'1500m'};
+  return{c:km?(km+'KM'):(cl||'Khác')};
+}
+function tabOK(r){return true}
+function buildTabs(){
+  S.tp='';S.tc='';
+  $('#tabsP').innerHTML=GROUP_TABS.map(([v,l])=>`<button data-v="${v}" class="${(S.view||'')===v?'on':''}"><span>${l}</span></button>`).join('');
+}
+function agoTxt(iso){
+  if(!iso)return '';
+  const t=new Date(),a=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()),b=Date.parse(iso+'T00:00:00Z');
+  const n=Math.max(0,Math.floor((a-b)/86400000));
+  return n===0?'Hôm nay':n+' ngày trước'}
+const liveDays=()=>S.liveDays===undefined?10:(+S.liveDays||0);   /* 0 = luôn hiện */
+const daysAgo=iso=>{const t=new Date();return Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.parse(iso+'T00:00:00Z'))/86400000)};
+function liveItems(){
+  const out=[],lim=liveDays();
+  S.members.forEach(m=>resOf(m).forEach(r=>{if(!r.live)return;
+    if(lim&&r.date&&daysAgo(r.date)>lim)return;             /* quá hạn -> tự tắt; dòng không đọc được ngày thì vẫn hiện */
+    const sp=splitRes(r);if(!sp.tm)return;           /* chưa có Thành tích -> không hiện */
+    out.push({name:m.name,event:r.event||'',cl:sp.cl,tm:sp.tm,date:r.date||''})}));
+  return out.sort((x,y)=>(y.date||'').localeCompare(x.date||''))}
+const MEDAL='<svg class="lvmd" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 0h5l2.2 7.5-4.2 1.4z" fill="#2F6FD0"/><path d="M16 0h-5L8.8 7.5 13 8.9z" fill="#1D4FA8"/><circle cx="10" cy="14.2" r="7" fill="#E8A317"/><circle cx="10" cy="14.2" r="5.6" fill="#FFD54A"/><circle cx="10" cy="14.2" r="3.6" fill="none" stroke="#E8A317" stroke-width="1.2"/></svg>';
+const liveHTML=it=>{const ago=agoTxt(it.date);
+  return `<span class="li">${MEDAL}<b class="lvnm">${esc(it.name)}</b><span class="lvpr">vừa lập PR mới tại</span><span class="lvev">${esc(it.event)}</span><span class="lvrs">${esc(it.cl)}${it.tm?' '+esc(it.tm):''}</span>${ago?'<span class="lvago">· '+ago+'</span>':''}<i class="lvsep"></i></span>`};
+let _lvSig='';
+function buildLive(){
+  const items=liveItems(),lim=liveDays(),box=$('#live');
+  const sig=JSON.stringify(items)+lim+agoTxt(new Date().toISOString().slice(0,10));
+  if(sig===_lvSig)return;_lvSig=sig;
+  box.classList.toggle('empty',!items.length);$('#lvAll').style.display=items.length?'':'none';
+  if(!items.length){$('#lvPanel').classList.remove('on');$('#lvt').style.animation='none';
+    $('#lvt').innerHTML='<span class="li" style="color:#8a909a">Chưa có PR mới'+(lim?' trong '+lim+' ngày gần đây':'')+'</span>';return}
+  $('#lvt').style.animation='';
+  const one=items.map(liveHTML).join('');
+  $('#lvt').innerHTML=one+one;               /* nhân đôi để chạy vòng liền mạch */
+  $('#lvPanel').innerHTML=items.map(liveHTML).join('');
+  requestAnimationFrame(()=>{const w=$('#lvt').scrollWidth/2;$('#lvt').style.animationDuration=Math.max(15,w/55)+'s'});
+}
+const _r1=render;render=function(){_r1.apply(this,arguments);buildLive()};
+const isLive=v=>/^(x|v|✓|✔|✅|1|true|yes|có|co)$/i.test(String(v==null?'':v).trim());
+function parseDate(v,mdy){
+  if(v==null||v==='')return '';let d=null;
+  const U=(y,m,dd)=>{y=+y;if(y<100)y+=2000;const x=new Date(Date.UTC(y,m-1,+dd));return x.getUTCMonth()===m-1?x:null};
+  if(v instanceof Date)d=new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate()));
+  else if(typeof v==='number'){if(v>20000&&v<80000)d=new Date(Math.round((v-25569)*86400000))}
+  else{
+    const t=String(v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');let m;
+    const MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+    if(m=t.match(/(?:^|\D)(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?!\d)/))d=U(m[1],+m[2],+m[3]);
+    else if(m=t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/)){
+      let a=+m[1],b=+m[2];                       /* mặc định dd/mm/yyyy; mdy=true (sheet kiểu Mỹ) hoặc số thứ 2 > 12 thì hiểu là mm/dd */
+      if((mdy||b>12)&&a<=12){const x=a;a=b;b=x}
+      d=U(m[3],b,a)}
+    else if(m=t.match(/(\d{1,2})\s*(?:thang\s*)?[\s\-\/.,]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\/.,]*(\d{2,4})/))d=U(m[3],MO[m[2]],m[1]);
+    else if(m=t.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(\d{1,2})\D+(\d{4})/))d=U(m[3],MO[m[1]],m[2]);
+    else if(m=t.match(/(\d{1,2})\s*thang\s*(\d{1,2})\D+(\d{4})/))d=U(m[3],+m[2],m[1])}
+  return d&&!isNaN(d)?d.toISOString().slice(0,10):''}
+function detectMDY(list){let dm=0,md=0;
+  for(const {rows} of list){let h=rows[0],c=-1;if(!h)continue;c=h.findIndex(x=>/^ngaychay|^ngaygiai|^ngay|^date/.test(nk(x)));if(c<0)continue;
+    for(const r of rows.slice(1)){const m=String(r[c]||'').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.]\d{2,4}/);if(!m)continue;if(+m[1]>12)dm++;else if(+m[2]>12)md++}}
+  return md>0&&dm===0}
+
+function refreshYears(){
+  /* Năm lấy tự động từ cột Giải chạy (vd "ABC 2026" -> 2026), chỉ hiện năm thực sự có dữ liệu, mới nhất lên trước */
+  const cnt={};S.members.forEach(m=>{new Set(resOf(m).map(yearOf).filter(Boolean)).forEach(y=>{cnt[y]=(cnt[y]||0)+1})});
+  const ys=Object.keys(cnt).sort((a,b)=>b.localeCompare(a));
+  if(S.year&&!ys.includes(S.year))S.year='';
+  const sel=$('#yr');sel.innerHTML='<option value="">Tất cả năm</option>'+ys.map(y=>`<option value="${esc(y)}">${esc(y)} (${cnt[y]})</option>`).join('');sel.value=S.year||'';
+  $('#yrL').innerHTML=`<li role="option" data-y="" class="${S.year?'':'on'}">Tất cả năm</li>`+ys.map(y=>`<li role="option" data-y="${esc(y)}" class="${S.year===y?'on':''}">${esc(y)}<b>${cnt[y]}</b></li>`).join('');
+  $('#yrT').textContent=S.year?S.year+' ('+cnt[S.year]+')':'Tất cả năm'}
+const _r0=render;render=function(){_r0.apply(this,arguments);if(S.members.length&&S.year&&!SQ&&!document.querySelector('#grid .card,#grid .lr'))$('#grid').innerHTML='<div class="empty">Chưa có thành viên nào có giải chạy năm '+esc(S.year)+'</div>'};
 function lock(){document.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('title')});document.querySelectorAll('.del').forEach(e=>e.remove())}
-const FILT={all:['',''],y26:['2026',''],g1:['','g1'],g2:['','g2']};
-function fKey(){for(const k in FILT)if((S.year||'')===FILT[k][0]&&(S.view||'')===FILT[k][1])return k;return null}
-function syncF(){const k=fKey();document.querySelectorAll('#vfil input').forEach(i=>{i.checked=(i.dataset.f===k)});
-  $('#fhint').textContent=k||(!S.year&&!S.view)?'':'Admin đang lọc: '+(S.year?'năm '+S.year:'')+(S.year&&S.view?' · ':'')+(S.view?GROUPS[S.view]:'')}
-function draw(){render();lock();const c=S.vw==='list';$('#vList').checked=c;$('#vCard').checked=!c;syncF()}
+function draw(){render();lock();const c=S.vw==='list';$('#vList').checked=c;$('#vCard').checked=!c;$('#vMg').checked=!!S.mg}
 function fit(){const m=Math.min(innerWidth,screen.width||9999)<=900;poster.classList.toggle('mob',m);poster.style.zoom=m?1:Math.min(1,(innerWidth-32)/1200)}
 addEventListener('resize',fit);fit();
 const DATA_URL='view-data.json',LS='tcr-view-vw';
@@ -684,13 +856,13 @@ const lsSet=v=>{try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}};
 /* ---------- Nhập dữ liệu: mỗi sheet/tab = 1 năm; bỏ qua dòng thiếu Cự ly ---------- */
 /* Cột mới: Tên · Cự ly · Thành tích · Giải chạy · Ảnh đại diện (tự nhận theo tiêu đề; file cũ 4 cột vẫn đọc được) */
 function colMap(h){
-  const m={name:0,dist:1,time:-1,event:2,photo:3,pace:-1,age:-1};
+  const m={name:0,dist:1,time:-1,event:2,photo:3,pace:-1,age:-1,live:-1,date:-1};
   if(!h)return m;
   const f=re=>h.findIndex(x=>re.test(nk(x)));
   const iT=f(/^thanhtich|^kyluc|^time$|^ketqua/);
   if(iT>=0){
-    const iN=f(/^ten|^name|^hovaten/),iD=f(/^culy|^dist/),iE=f(/^giai/),iP=f(/^anh|^photo|^avatar/),iPc=f(/^pace|^nhiptrung|^toc/),iA=f(/tuoi|^sexage|^age/);
-    return{name:iN>=0?iN:0,dist:iD>=0?iD:1,time:iT,event:iE>=0?iE:3,photo:iP>=0?iP:4,pace:iPc,age:iA}}
+    const iN=f(/^ten|^name|^hovaten/),iD=f(/^culy|^dist/),iE=f(/^giai/),iP=f(/^anh|^photo|^avatar/),iPc=f(/^pace|^nhiptrung|^toc/),iA=f(/tuoi|^sexage|^age/),iL=f(/^live/),iDt=f(/^ngaychay|^ngaygiai|^ngay|^date/);
+    return{name:iN>=0?iN:0,dist:iD>=0?iD:1,time:iT,event:iE>=0?iE:3,photo:iP>=0?iP:4,pace:iPc,age:iA,live:iL,date:iDt}}
   return m}
 /* Ô giờ của Excel có thể ra số thập phân (vd 0.2069) -> đổi lại thành 4:58 / 1:09:30 */
 function fmtTime(v){
@@ -701,21 +873,22 @@ function fmtTime(v){
 /* Pace: ô giờ Excel -> 3:17, tự thêm /km nếu chỉ có số phút:giây */
 function fmtPace(v){if(typeof v==='number'&&isFinite(v)&&v>0&&v<1){const t=Math.round(v*86400);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'/km'}let t=fmtTime(v),z=t.match(/^0:(\d{2}):(\d{2})$/);if(z)t=(+z[1])+':'+z[2];if(/^\d{1,2}:\d{2}$/.test(t))t+='/km';return t}
 function ingestV(list){
-  let all=[],skipped=0;
+  let all=[],skipped=0;const MDY=detectMDY(list);
   for(const {name:sn,rows} of list){
     const year=((String(sn).match(/(?:19|20)\d{2}/)||[''])[0]);
+    if(rows[0]&&rows[0].some(x=>/^khoangcach/.test(nk(x))))continue;   /* sheet danh mục cự ly (Cự ly / Khoảng cách / Nhóm) -> không phải thành viên */
     let start=0,hdr=null;if(rows[0]&&/ten|name/.test(nk(rows[0][0]))){start=1;hdr=rows[0]}
     const C=colMap(hdr),cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
     const named=rows.slice(start).filter(r=>String(r[C.name]).trim()),okRows=named.filter(r=>String(cell(r,C.dist)).trim());skipped+=named.length-okRows.length;
     all=all.concat(okRows.map(r=>{
       const cl=String(cell(r,C.dist)).trim(),tm=C.time>=0?fmtTime(cell(r,C.time)):'';
       /* gộp Cự ly + Thành tích thành "FM - 4:57" để bảng vàng hiển thị & xếp hạng như cũ */
-      return{name:String(r[C.name]).trim(),dist:tm?cl+' - '+tm:cl,event:String(cell(r,C.event)).trim(),photo:String(cell(r,C.photo)||'').trim(),pace:fmtPace(cell(r,C.pace)),age:String(cell(r,C.age)||'').trim(),year}}));
+      return{name:String(r[C.name]).trim(),dist:tm?cl+' - '+tm:cl,event:String(cell(r,C.event)).trim(),photo:String(cell(r,C.photo)||'').trim(),pace:fmtPace(cell(r,C.pace)),age:String(cell(r,C.age)||'').trim(),year,live:isLive(cell(r,C.live)),date:parseDate(cell(r,C.date),MDY)}}));
   }
   return sortMembers(all)}
 
 /* ---------- Google Sheets (đặt chia sẻ 'Bất kỳ ai có liên kết') ---------- */
-const GS_ID='1bdOPoPZ7HpwjaBJWVtKESHno1uDk6AUu',GS_TABS=['2026','2027'];
+const GS_ID='1bdOPoPZ7HpwjaBJWVtKESHno1uDk6AUu',GS_TABS=['ThanhVien'];   /* chỉ đọc sheet ThanhVien */
 async function gsFetch(id,tab){
   const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
   const t=await r.text();if(!r.ok||/^\s*</.test(t))throw new Error('gs');return t}
@@ -737,7 +910,7 @@ async function ghList(){
 async function getImg(u){try{const r=await fetch(u);if(!r.ok)return null;const b=await r.blob();return b.type.startsWith('image/')?b:null}catch(e){return null}}
 
 /* ---------- ƯU TIÊN DỮ LIỆU: 1) Google Sheets (tự động) · 2) Excel Admin đã nạp (trong gói cập nhật) ---------- */
-const photoCache={};let gsMembers=null,gsSig='',gsBusy=false;
+const photoCache={};let gsMembers=null,gsSig='',gsBusy=false,gsTs=0;
 const squareURL=(bl,sz)=>new Promise(res=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{const q=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=Math.min(sz,q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-q)/2,(im.height-q)*.18,q,q,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
 async function loadMissingPhotos(){
   const uniq=new Map();S.members.forEach(m=>{const k=nk(m.photo)||nk(m.name);if(!S.photos[k])uniq.set(k,m)});
@@ -751,15 +924,16 @@ async function loadMissingPhotos(){
       if(!bl){const p=(await ghList())[k];if(p)bl=await getImg(encP(p))}
       if(bl){const d=await squareURL(bl,640);if(d){S.photos[k]=d;photoCache[k]=d}}}))}}
 async function pullSheets(){
-  const st=(cur&&cur.state)||{},id=st.gsId||GS_ID,tabs=(st.gsTabs&&st.gsTabs.length)?st.gsTabs:GS_TABS,list=[],seen=new Set();
+  const st=(cur&&cur.state)||{},id=st.gsId||GS_ID,tabs=(st.gsTabsV===2&&st.gsTabs&&st.gsTabs.length)?st.gsTabs:GS_TABS,list=[],seen=new Set();
   for(const tab of tabs){try{const t=await gsFetch(id,tab);if(seen.has(t))continue;seen.add(t);const wb=XLSX.read(t,{type:'string'});list.push({name:tab,rows:XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})})}catch(e){}}
   return list.length?ingestV(list):null}
-function setUpd(){if(!cur)return;const d=new Date(cur.ts);$('#upd').textContent=(cur.ts?'Cập nhật: '+d.toLocaleString('vi-VN')+' · ':'')+'Nguồn dữ liệu: '+(gsMembers?'Google Sheets':'Excel (Admin)')}
+function setUpd(){if(!cur)return;const ts=gsMembers&&gsTs?gsTs:cur.ts;if(!ts){$('#upd').textContent='';return}const d=new Date(ts),p=n=>String(n).padStart(2,'0');$('#upd').textContent='🔄 Cập nhật: '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 async function syncSheets(){
   if(gsBusy||!cur||typeof XLSX==='undefined')return;gsBusy=true;
   try{const ms=await pullSheets();
-    if(ms&&ms.length){const sig=JSON.stringify(ms);
-      if(sig!==gsSig||!gsMembers){gsSig=sig;gsMembers=ms;S.members=sortMembers(ms.slice());await loadMissingPhotos();draw();setUpd()}}}
+    if(ms&&ms.length){const sig=JSON.stringify(ms);gsTs=Date.now();
+      if(sig!==gsSig||!gsMembers){gsSig=sig;gsMembers=ms;S.members=sortMembers(ms.slice());await loadMissingPhotos();draw()}
+      setUpd()}}
   catch(e){}
   gsBusy=false}
 function applySnap(sn){
@@ -767,16 +941,28 @@ function applySnap(sn){
   S=Object.assign({rl:{},club:'',title:'',group:'',logo:'',f1:'',f2:'',f3:'',members:[],photos:{}},sn.state);
   if(sn.vbm)VBM=sn.vbm;
   S.photos=Object.assign({},photoCache,S.photos||{});S.members=sortMembers(gsMembers?gsMembers.slice():(S.members||[]));
-  const ov=lsGet();if(ov&&ov.ts===sn.ts){if(ov.vw==='list'||ov.vw==='card')S.vw=ov.vw;if(ov.f&&FILT[ov.f]){S.year=FILT[ov.f][0];S.view=FILT[ov.f][1]}} /* lựa chọn của người xem chỉ giữ tới lần Admin cập nhật kế tiếp */
+  const ov=lsGet();if(ov&&ov.ts===sn.ts){if(ov.vw==='list'||ov.vw==='card')S.vw=ov.vw;if(typeof ov.mg==='boolean')S.mg=ov.mg;if(typeof ov.view==='string'){S.view=ov.view;S.group=S.view?GROUPS[S.view]:''}if(typeof ov.year==='string')S.year=ov.year} /* lựa chọn của người xem chỉ giữ tới lần Admin cập nhật kế tiếp */
   draw();
   setUpd();
   return true}
 function saveOv(patch){const o=lsGet(),b=o&&o.ts===cur.ts?o:{ts:cur.ts};lsSet({...b,...patch})}
 function pick(vw){if(!cur)return;S.vw=vw;saveOv({vw});draw()}
-function pickF(k){if(!cur)return;S.year=FILT[k][0];S.view=FILT[k][1];saveOv({f:k});draw()}
-document.querySelectorAll('#vfil input').forEach(i=>{i.onchange=()=>pickF(i.dataset.f)});
 $('#vCard').onchange=()=>pick('card');
 $('#vList').onchange=()=>pick('list');
+function pickMg(v){if(!cur)return;S.mg=v;saveOv({mg:v});draw()}
+$('#vMg').onchange=e=>pickMg(e.target.checked);
+/* tab nhóm · năm · tìm kiếm · làm mới (giống trang Admin, chỉ khác là lưu lựa chọn của người xem) */
+$('#ctabs').addEventListener('click',e=>{const b=e.target.closest('#tabsP button');if(!b||!cur)return;
+  S.view=b.dataset.v||'';S.group=S.view?GROUPS[S.view]:'';saveOv({view:S.view});draw()});
+const yrClose=()=>{$('#ys').classList.remove('open');$('#yrB').setAttribute('aria-expanded','false')};
+$('#yrB').onclick=e=>{e.stopPropagation();const o=$('#ys').classList.toggle('open');$('#yrB').setAttribute('aria-expanded',o)};
+$('#yrL').onclick=e=>{const li=e.target.closest('li');if(!li||!cur)return;S.year=li.dataset.y;yrClose();saveOv({year:S.year});draw()};
+document.addEventListener('click',e=>{if(!e.target.closest('#ys'))yrClose();if(!e.target.closest('#lvPanel')&&!e.target.closest('#lvAll'))$('#lvPanel').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')yrClose()});
+$('#lvAll').onclick=e=>{e.stopPropagation();$('#lvPanel').classList.toggle('on')};
+$('#sq').addEventListener('input',e=>{SQ=nk(e.target.value);if(cur)draw()});
+$('#sq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';SQ='';if(cur)draw()}});
+$('#rf').onclick=async()=>{const b=$('#rf');b.classList.add('spin');try{gsSig='';await refresh()}finally{b.classList.remove('spin')}};
 async function getFile(){try{const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 async function getLocal(){return await dbGetK('view')}
 async function refresh(){
@@ -784,7 +970,7 @@ async function refresh(){
   const best=[f,l].filter(x=>x&&x.state).sort((a,b)=>b.ts-a.ts)[0];
   if(best&&(!cur||best.ts>cur.ts))applySnap(best);
   else if(!cur)applySnap({ts:0,state:{}});
-  syncSheets()}
+  return syncSheets()}
 try{const bc=new BroadcastChannel('tcr-honor');bc.onmessage=e=>{if(e.data&&e.data.type==='update')refresh()}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(refresh,60000);
@@ -814,7 +1000,7 @@ function tickInfo(){
   const greet=(T.lm===1&&T.ld<=3)?' · 🎉 Chúc mừng năm mới '+canChi(T.ly)+'!':'';
   $('#vinfo').innerHTML=
    '<div>🕒 <b>'+p2(n.getUTCHours())+':'+p2(n.getUTCMinutes())+':'+p2(n.getUTCSeconds())+'</b> · '+WD[n.getUTCDay()]+', <b>'+p2(D)+'/'+p2(M)+'/'+Y+'</b> · 🌙 Âm lịch: <b>'+p2(T.ld)+'/'+p2(T.lm)+(T.lp?' (nhuận)':'')+'</b> năm '+canChi(T.ly)+greet+'</div>'+
-   '<div>🧧 Đếm ngược đến Tết <b>'+canChi(T.y)+' '+T.y+'</b> (Mùng 1: '+T.wd+', '+p2(T.d)+'/'+p2(T.m)+'/'+T.y+'): <b>'+dd+'</b> ngày <b>'+p2(hh)+'</b> giờ <b>'+p2(mi)+'</b> phút <b>'+p2(ss)+'</b> giây</div>'}
+   '<div>🧧 Tết <b>'+canChi(T.y)+' '+T.y+'</b>: <b>'+dd+'</b> ngày <b>'+p2(hh)+'</b> giờ <b>'+p2(mi)+'</b> phút <b>'+p2(ss)+'</b> giây ('+T.wd+', '+T.d+'/'+T.m+'/'+T.y+')</div>'}
 tickInfo();setInterval(tickInfo,1000);
 </script>
 </body>
