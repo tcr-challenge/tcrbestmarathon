@@ -888,7 +888,7 @@ function ingestV(list){
   return sortMembers(all)}
 
 /* ---------- Google Sheets (đặt chia sẻ 'Bất kỳ ai có liên kết') ---------- */
-const GS_ID='1bdOPoPZ7HpwjaBJWVtKESHno1uDk6AUu',GS_TABS=['ThanhVien'];   /* chỉ đọc sheet ThanhVien */
+const GS_ID='1uZzZwzoDrBiPXwXWtyMzS4Yt0KtEungY',GS_TABS=['ThanhVien'];   /* chỉ đọc sheet ThanhVien */
 async function gsFetch(id,tab){
   const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
   const t=await r.text();if(!r.ok||/^\s*</.test(t))throw new Error('gs');return t}
